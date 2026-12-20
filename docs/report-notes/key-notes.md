@@ -72,3 +72,33 @@ Atomic is correct and adds no extra latency, which supports making it the defaul
 **Reference**
 
 Berenson, H., Bernstein, P., Gray, J., Melton, J., O'Neil, E. and O'Neil, P. (1995) 'A critique of ANSI SQL isolation levels', *Proceedings of the 1995 ACM SIGMOD International Conference on Management of Data*, pp. 1 to 10.
+
+---
+
+## 2026-12-20, #4: Accounts, roles and data rights
+
+**What was found**
+
+- Users register as individual or food business, and must tick "I confirm I am 18 or over". The time they ticked it is saved in users.age_confirmed_at.
+- The role column is not mass assignable, so a role sent with any form is ignored. Only an admin can change roles (UserPolicy::changeRole), and not their own. The first admin is made with php artisan accounts:create-admin, which refuses if an admin already exists.
+- Food businesses have a business profile (business name and declared registration number). User::canPostListings() returns false for a food business until it has a registration number.
+- "Download my data" gives a JSON file of the user's own account and business profile. "Delete my account" needs the password, deletes the user, business profile (cascade), saved sessions and password reset tokens, and logs the user out.
+- Pest tests cover each rule, including: registration fails without the 18+ tick, a normal user can't make themselves admin, the export only has the user's own data, and deletion removes the account.
+
+**What it shows**
+
+Permissions are checked in one place per action (policies) and input in form requests, in line with OWASP A01 (Broken Access Control). The export and deletion give users the UK GDPR rights of access and erasure for the data held so far.
+
+**What to say in the report**
+
+Roles and data rights are built and tested. Limitations: the 18+ confirmation and the food business registration number are self-declared and not checked against any outside source. The export and deletion only cover account data for now; later modules (listings, reservations, allergy profile) must add their data to ExportUserData and DeleteAccount. Admin role changes are not yet written to an audit log; that comes with moderation (#12).
+
+**Conclusion**
+
+Keep role changes admin-only and keep "role" out of the fillable fields.
+
+**Evidence**
+
+- app/Modules/Accounts and its tests in app/Modules/Accounts/Tests
+- Commit "Accounts, roles and data rights #4"
+

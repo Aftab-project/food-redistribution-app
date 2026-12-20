@@ -39,6 +39,36 @@
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
+        <!-- Account type: only individual or food business. Moderator and admin are given by an admin. -->
+        <fieldset class="mt-4">
+            <legend class="block font-medium text-sm text-gray-700">{{ __('I am registering as') }}</legend>
+
+            <div class="mt-2 space-y-2">
+                @foreach (\App\Modules\Accounts\Enums\Role::selfRegisterable() as $role)
+                    <label for="role_{{ $role->value }}" class="flex items-center">
+                        <input id="role_{{ $role->value }}" type="radio" name="role" value="{{ $role->value }}"
+                               class="border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
+                               @checked(old('role', 'individual') === $role->value) required>
+                        <span class="ms-2 text-sm text-gray-700">{{ $role->label() }}</span>
+                    </label>
+                @endforeach
+            </div>
+
+            <x-input-error :messages="$errors->get('role')" class="mt-2" />
+        </fieldset>
+
+        <!-- 18+ confirmation (required) -->
+        <div class="mt-4">
+            <label for="age_confirmed" class="flex items-start">
+                <input id="age_confirmed" type="checkbox" name="age_confirmed" value="1"
+                       class="mt-1 rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500"
+                       @checked(old('age_confirmed')) required>
+                <span class="ms-2 text-sm text-gray-700">{{ __('I confirm I am 18 or over') }}</span>
+            </label>
+
+            <x-input-error :messages="$errors->get('age_confirmed')" class="mt-2" />
+        </div>
+
         <div class="flex items-center justify-end mt-4">
             <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('login') }}">
                 {{ __('Already registered?') }}

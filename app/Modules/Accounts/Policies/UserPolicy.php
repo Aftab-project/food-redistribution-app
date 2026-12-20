@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Modules\Accounts\Policies;
+
+use App\Models\User;
+
+/**
+ * Who can do what with a user account. $user is the logged-in user, $account is the account being acted on.
+ */
+class UserPolicy
+{
+    /**
+     * Only admins can see the list of users.
+     */
+    public function viewAny(User $user): bool
+    {
+        return $user->isAdmin();
+    }
+
+    /**
+     * Only admins can change a role, and not their own (so the last admin can't lock themselves out).
+     */
+    public function changeRole(User $user, User $account): bool
+    {
+        return $user->isAdmin() && ! $user->is($account);
+    }
+
+    /**
+     * Food business users can edit their own business profile.
+     */
+    public function updateBusinessProfile(User $user, User $account): bool
+    {
+        return $user->is($account) && $account->isFoodBusiness();
+    }
+
+    /**
+     * Users can only export their own data.
+     */
+    public function export(User $user, User $account): bool
+    {
+        return $user->is($account);
+    }
+
+    /**
+     * Users can only delete their own account.
+     */
+    public function delete(User $user, User $account): bool
+    {
+        return $user->is($account);
+    }
+}

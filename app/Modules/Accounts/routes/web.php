@@ -1,0 +1,22 @@
+<?php
+
+use App\Modules\Accounts\Http\Controllers\BusinessProfileController;
+use App\Modules\Accounts\Http\Controllers\DataExportController;
+use App\Modules\Accounts\Http\Controllers\DeleteAccountController;
+use App\Modules\Accounts\Http\Controllers\UserRoleController;
+use Illuminate\Support\Facades\Route;
+
+// Issue #4: accounts, roles and data rights. Every route needs a logged-in user;
+// the policies (checked in the controllers and form requests) decide the rest.
+Route::middleware('auth')->group(function () {
+    Route::put('/profile/business', [BusinessProfileController::class, 'update'])->name('business-profile.update');
+
+    Route::get('/my-data', [DataExportController::class, 'show'])->name('account.export');
+    Route::get('/my-data/download', [DataExportController::class, 'download'])->name('account.export.download');
+
+    // Same URL and name as Breeze's delete route, so the existing form keeps working.
+    Route::delete('/profile', DeleteAccountController::class)->name('profile.destroy');
+
+    Route::get('/admin/users', [UserRoleController::class, 'index'])->name('admin.users.index');
+    Route::patch('/admin/users/{user}/role', [UserRoleController::class, 'update'])->name('admin.users.role');
+});

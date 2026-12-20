@@ -38,6 +38,16 @@
                             {{ __('Profile') }}
                         </x-dropdown-link>
 
+                        <x-dropdown-link :href="route('account.export')">
+                            {{ __('Download my data') }}
+                        </x-dropdown-link>
+
+                        @can('viewAny', App\Models\User::class)
+                            <x-dropdown-link :href="route('admin.users.index')">
+                                {{ __('Manage users') }}
+                            </x-dropdown-link>
+                        @endcan
+
                         <!-- Authentication -->
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
@@ -83,6 +93,16 @@
                 <x-responsive-nav-link :href="route('profile.edit')">
                     {{ __('Profile') }}
                 </x-responsive-nav-link>
+
+                <x-responsive-nav-link :href="route('account.export')">
+                    {{ __('Download my data') }}
+                </x-responsive-nav-link>
+
+                @can('viewAny', App\Models\User::class)
+                    <x-responsive-nav-link :href="route('admin.users.index')">
+                        {{ __('Manage users') }}
+                    </x-responsive-nav-link>
+                @endcan
 
                 <!-- Authentication -->
                 <form method="POST" action="{{ route('logout') }}">
