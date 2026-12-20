@@ -1,0 +1,52 @@
+<!-- My sprint log. I fill in one section at the end of each sprint. -->
+<!-- It's my written record for the Scrum retrospectives, and I can use it in the report's evaluation chapter. -->
+
+# Sprint Log
+
+<!-- Quick overview of all sprints so I can see the timeline at a glance. -->
+| Sprint | Dates | Goal | Status |
+| --- | --- | --- | --- |
+| Sprint 0 | Dec 2026 | Setup and technical experiments | In progress |
+| Sprint 1 | Jan 2027 | Accounts and listings | Not started |
+| Sprint 2 | Jan 2027 | Listings, search and map | Not started |
+| Sprint 3 | Feb 2027 | Reservations and scheduler | Not started |
+| Sprint 4 | Feb 2027 | Notifications and request board | Not started |
+| Sprint 5 | Mar 2027 | Moderation and AI assistant | Not started |
+| Sprint 6 | Mar 2027 | Fallback recipe finder and evaluation tools | Not started |
+
+---
+
+<!-- I copy this block for each new sprint and fill it in. -->
+
+## Sprint 0
+
+**Dates:** 
+**Sprint goal:** Set up the project, CI and the two technical experiments
+
+### What I planned
+
+<!-- The issues I picked from the backlog at the start of the sprint. -->
+- 
+
+### What I finished
+
+<!-- What actually got done. If it's different from the plan, I explain why below. -->
+- 
+
+### What went well
+
+- 
+
+### What didn't go well
+
+<!-- Honest notes here. Problems and how I dealt with them are useful for the critical evaluation. -->
+- 
+
+### What I'll change next sprint
+
+- 
+
+### Supervisor feedback
+
+<!-- Notes from the fortnightly meeting, so I can show how feedback changed the project. -->
+- 

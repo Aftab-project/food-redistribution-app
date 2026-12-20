@@ -1,0 +1,35 @@
+# Laravel-style .gitignore
+
+# Secrets and local settings
+.env
+.env.backup
+.env.production
+.phpunit.result.cache
+
+# Dependencies
+/vendor
+/node_modules
+
+# Logs and generated storage files
+/storage/logs/*
+/storage/*.key
+/storage/pail
+/public/storage
+/public/hot
+/public/build
+
+# Testing and tools
+/.phpunit.cache
+/coverage
+/playwright-report
+/test-results
+
+# Editors and OS files
+/.idea
+/.vscode
+/.fleet
+/.zed
+.DS_Store
+Thumbs.db
+npm-debug.log
+yarn-error.log
