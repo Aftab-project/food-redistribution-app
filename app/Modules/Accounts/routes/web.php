@@ -4,6 +4,7 @@ use App\Modules\Accounts\Http\Controllers\AllergyProfileController;
 use App\Modules\Accounts\Http\Controllers\BusinessProfileController;
 use App\Modules\Accounts\Http\Controllers\DataExportController;
 use App\Modules\Accounts\Http\Controllers\DeleteAccountController;
+use App\Modules\Accounts\Http\Controllers\NotificationController;
 use App\Modules\Accounts\Http\Controllers\UserRoleController;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +27,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/allergy-profile', [AllergyProfileController::class, 'show'])->name('allergy-profile.show');
     Route::put('/allergy-profile', [AllergyProfileController::class, 'update'])->name('allergy-profile.update');
     Route::delete('/allergy-profile', [AllergyProfileController::class, 'destroy'])->name('allergy-profile.destroy');
+
+    // Issue #10: the Notifications page, opening one, and marking one or all as read.
+    // NotificationPolicy checks each one belongs to the logged-in person.
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('/notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+    Route::patch('/notifications/{id}/open', [NotificationController::class, 'open'])->whereUuid('id')->name('notifications.open');
+    Route::patch('/notifications/{id}/read', [NotificationController::class, 'read'])->whereUuid('id')->name('notifications.read');
 
     // The admin's "Manage users" page, and changing someone's role from it.
     Route::get('/admin/users', [UserRoleController::class, 'index'])->name('admin.users.index');

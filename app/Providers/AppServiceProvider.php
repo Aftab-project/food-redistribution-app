@@ -3,11 +3,13 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Modules\Accounts\Policies\NotificationPolicy;
 use App\Modules\Accounts\Policies\UserPolicy;
 use App\Modules\Listings\Models\Listing;
 use App\Modules\Listings\Policies\ListingPolicy;
 use App\Modules\Reservations\Models\Reservation;
 use App\Modules\Reservations\Policies\ReservationPolicy;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -35,5 +37,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Issue #8: the permission rules for reservations.
         Gate::policy(Reservation::class, ReservationPolicy::class);
+
+        // Issue #10: the permission rules for in-app notifications.
+        Gate::policy(DatabaseNotification::class, NotificationPolicy::class);
     }
 }

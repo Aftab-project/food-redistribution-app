@@ -57,11 +57,12 @@ class ReservationController extends Controller
     }
 
     // Either side cancels before collection. The portions go back on the listing.
-    public function cancel(Reservation $reservation, ChangeReservationStatus $change): RedirectResponse
+    public function cancel(Request $request, Reservation $reservation, ChangeReservationStatus $change): RedirectResponse
     {
         Gate::authorize('cancel', $reservation);
 
-        $change->handle($reservation, ReservationStatus::Cancelled);
+        // Issue #10: pass who cancelled, so the other person gets the notification.
+        $change->handle($reservation, ReservationStatus::Cancelled, $request->user());
 
         return back()->with('status', 'reservation-cancelled');
     }

@@ -5,6 +5,7 @@ namespace App\Modules\Listings\Jobs;
 use App\Modules\Listings\Enums\DateType;
 use App\Modules\Listings\Enums\ListingStatus;
 use App\Modules\Listings\Models\Listing;
+use App\Modules\Listings\Notifications\ListingTakenDown;
 use App\Modules\Reservations\Actions\ChangeReservationStatus;
 use App\Modules\Reservations\Enums\ReservationStatus;
 use App\Modules\Reservations\Exceptions\InvalidStatusChange;
@@ -53,6 +54,11 @@ class ExpireUseByListings implements ShouldQueue
                         // Someone changed it at the same moment, so there's nothing left to do.
                     }
                 }
+
+                // Issue #10: tell the donor. The listing is only picked up while it's active,
+                // so a second run of this job won't send this again. It's queued once the
+                // transaction has saved.
+                $listing->donor->notify(new ListingTakenDown($listing));
             });
         }
     }

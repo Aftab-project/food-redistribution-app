@@ -8,9 +8,9 @@
 | --- | --- | --- | --- |
 | Sprint 0 | Dec 2026 | Setup and technical experiments | In progress |
 | Sprint 1 | Jan 2027 | Accounts and listings | Done |
-| Sprint 2 | Jan 2027 | Listings, search and map | In progress |
-| Sprint 3 | Feb 2027 | Reservations and scheduler | Not started |
-| Sprint 4 | Feb 2027 | Notifications and request board | Not started |
+| Sprint 2 | Jan 2027 | Listings, search and map | Done |
+| Sprint 3 | Feb 2027 | Reservations and scheduler | Done |
+| Sprint 4 | Feb 2027 | Notifications and request board | In progress |
 | Sprint 5 | Mar 2027 | Moderation and AI assistant | Not started |
 | Sprint 6 | Mar 2027 | Fallback recipe finder and evaluation tools | Not started |
 
@@ -132,6 +132,37 @@
 
 - #8 Reservation state machine: logged-in users reserve portions from a listing page using the atomic conditional update on the real listings table (lock and naive still selectable in config), never their own, withdrawn or past use-by food; Pending, Confirmed, Collected, Cancelled, NoShow and Expired with allowed changes only in ReservationStatus::allowedNext(); donor confirms (address then shown to the recipient) and marks Collected, either side cancels and portions go back; My reservations page and Requests for my food on My listings; policies on every action, 10 claims an hour (Pest tests pass, including 25 concurrent processes on 10 portions).
 - #9 Scheduler for expiry and no-shows: three queued jobs run every five minutes by the Laravel scheduler, all through ChangeReservationStatus: past use-by listings are withdrawn and their Pending and Confirmed reservations expired; Pending reservations not confirmed by the start of the pickup window are expired; Confirmed reservations not collected by the end of the window become NoShow and the portions go back; running a job twice changes nothing; expired reservations put their portions back only if the listing is still active (Pest tests with time travel pass).
+
+### What went well
+
+- 
+
+### What didn't go well
+
+- 
+
+### What I'll change next sprint
+
+- 
+
+### Supervisor feedback
+
+- 
+
+---
+
+## Sprint 4
+
+**Dates:** 
+**Sprint goal:** Notifications and request board
+
+### What I planned
+
+- 
+
+### What I finished
+
+- #10 In-app notifications: Laravel database notifications (no email), queued on the database queue after the transaction saves, sent from ChangeReservationStatus, ClaimPortions and ExpireUseByListings for a new reservation (donor), confirmed with a link to the listing (recipient), cancelled (the other person), expired unconfirmed and no-show (recipient) and use-by take-down (donor); header bell with a screen-reader unread count, a Notifications page to open and mark one or all as read, owner-only by policy, included in the data export and deleted with the account; nothing is sent twice when a job runs twice (Pest tests pass).
 
 ### What went well
 

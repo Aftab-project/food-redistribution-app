@@ -12,6 +12,7 @@ class DeleteAccount
     /**
      * Delete the user and their personal data.
      * The business profile, allergy profile and listings are removed by the database (cascade on delete).
+     * Notifications aren't linked that way, so I delete them myself.
      */
     // $user is the person deleting their account.
     public function handle(User $user): void
@@ -24,6 +25,9 @@ class DeleteAccount
 
             // Remove any "reset my password" links they asked for.
             DB::table('password_reset_tokens')->where('email', $user->email)->delete();
+
+            // Issue #10: delete their in-app notifications.
+            $user->notifications()->delete();
 
             // Finally, delete the account itself.
             $user->delete();

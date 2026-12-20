@@ -1,5 +1,7 @@
 {{-- The menu at the top of every logged-in page. It came with Laravel Breeze, and I added links
      for issue #4. Alpine keeps track of whether the phone menu is open. --}}
+{{-- Issue #10: how many unread notifications this person has, for the bell. --}}
+@php($unreadCount = Auth::user()->unreadNotifications()->count())
 <nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -37,6 +39,19 @@
 
             <!-- Settings Dropdown -->
             <div class="hidden sm:flex sm:items-center sm:ms-6">
+                {{-- Issue #10: the notifications bell with the unread count. It's a normal link, so it
+                     works with the keyboard. The screen-reader text says the count in words. --}}
+                <a href="{{ route('notifications.index') }}"
+                   class="relative me-3 p-2 rounded-full text-gray-600 hover:text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                    <svg aria-hidden="true" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                    <span class="sr-only">{{ __('Notifications, :count unread', ['count' => $unreadCount]) }}</span>
+                    @if ($unreadCount > 0)
+                        <span aria-hidden="true" class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-red-700 text-white text-xs font-semibold flex items-center justify-center">{{ $unreadCount > 99 ? '99+' : $unreadCount }}</span>
+                    @endif
+                </a>
+
                 <x-dropdown align="right" width="48">
                     {{-- The button with their name that opens the menu --}}
                     <x-slot name="trigger">
@@ -91,6 +106,18 @@
 
             <!-- Hamburger -->
             <div class="-me-2 flex items-center sm:hidden">
+                {{-- Issue #10: the same bell for phones, next to the menu button. --}}
+                <a href="{{ route('notifications.index') }}"
+                   class="relative me-2 p-2 rounded-full text-gray-600 hover:text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <svg aria-hidden="true" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.4-1.4A2 2 0 0118 14.2V11a6 6 0 10-12 0v3.2c0 .5-.2 1-.6 1.4L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                    <span class="sr-only">{{ __('Notifications, :count unread', ['count' => $unreadCount]) }}</span>
+                    @if ($unreadCount > 0)
+                        <span aria-hidden="true" class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-red-700 text-white text-xs font-semibold flex items-center justify-center">{{ $unreadCount > 99 ? '99+' : $unreadCount }}</span>
+                    @endif
+                </a>
+
                 <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />

@@ -8,6 +8,7 @@ use App\Modules\Listings\Enums\ListingStatus;
 use App\Modules\Listings\Models\Listing;
 use App\Modules\Reservations\Enums\ReservationStatus;
 use App\Modules\Reservations\Models\Reservation;
+use App\Modules\Reservations\Notifications\ReservationMade;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -48,6 +49,10 @@ class ClaimPortions
         if (! $claimed) {
             throw ValidationException::withMessages(['portions' => self::NOT_ENOUGH]);
         }
+
+        // Issue #10: a new reservation isn't a change of state, so it's sent from here.
+        // Tell the donor someone has reserved their food.
+        $claimed->listing->donor->notify(new ReservationMade($claimed));
 
         return $claimed;
     }

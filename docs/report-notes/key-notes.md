@@ -255,3 +255,33 @@ Use three small scheduled jobs that all go through ChangeReservationStatus, sele
 - app/Modules/Listings/Jobs/ExpireUseByListings.php, app/Modules/Reservations/Jobs (ExpireUnconfirmedReservations, MarkNoShows), routes/console.php
 - app/Modules/Reservations/Tests/SchedulerTest.php
 - Commit "Scheduler for expiry and no-shows #9"
+
+## 2026-12-20, #10: In-app notifications
+
+**What was found**
+
+- Notifications use Laravel's database channel only (a notifications table), so there is no email and no paid service. Each one is a short message and a link inside the app.
+- They are queued on the database queue, and only after the database transaction they come from has saved (afterCommit), so a rolled-back change never sends one.
+- Every reservation state change sends its notification from ChangeReservationStatus: confirmed (recipient, linking to the listing where the address now shows), cancelled (the other person, worked out from who cancelled), no-show (recipient) and expired because the donor didn't confirm (recipient). A new reservation isn't a state change, so ClaimPortions tells the donor. ExpireUseByListings tells the donor when a listing is taken down for its use-by date; its reservations expire without a "donor didn't confirm" message.
+- Notifications are only sent after the conditional update has changed the row, and the jobs only pick up rows still in the starting state, so running a job twice sends nothing the second time. Pest tests run each job twice and check one notification.
+- The pickup address is never put in a notification; the recipient follows the link, and ListingPolicy still decides whether they can see it.
+- A header bell shows the unread count, with screen-reader text such as "Notifications, 2 unread". The Notifications page lists only the user's own; opening or marking one is checked by NotificationPolicy (someone else's gives 403). Notifications are in the data export and deleted with the account.
+
+**What it shows**
+
+Keeping every state change in one action also gives one place to send notifications, so no change can be missed.
+
+**What to say in the report**
+
+In-app notifications meet the brief without any cost. Limitations: people only see them when they open the app (no push or email); they arrive when the queue worker runs, so the worker must be running on my laptop; the bell count is worked out on each page load rather than updating live.
+
+**Conclusion**
+
+Send notifications from ChangeReservationStatus and the scheduler jobs, queued after commit, using the database channel only.
+
+**Evidence**
+
+- app/Support/Notifications/InAppNotification.php, app/Modules/Reservations/Notifications, app/Modules/Listings/Notifications/ListingTakenDown.php
+- app/Modules/Accounts (NotificationController, NotificationPolicy, notifications view), resources/views/layouts/navigation.blade.php
+- app/Modules/Reservations/Tests/NotificationEventsTest.php and app/Modules/Accounts/Tests/NotificationsTest.php
+- Commit "In-app notifications #10"
