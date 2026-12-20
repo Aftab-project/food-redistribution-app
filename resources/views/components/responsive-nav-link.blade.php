@@ -1,13 +1,13 @@
-{{-- A link in the menu on small screens, like phones. It came with Laravel Breeze. --}}
+{{-- A link in the menu on small screens, like phones. It came with Laravel Breeze.
+     The page you're on has a thick green bar on the left, bold text and aria-current="page". --}}
 @props(['active'])
 
-{{-- The link for the page you're on is highlighted, the others are grey --}}
 @php
 $classes = ($active ?? false)
-            ? 'block w-full ps-3 pe-4 py-2 border-l-4 border-indigo-400 text-start text-base font-medium text-indigo-700 bg-indigo-50 focus:outline-none focus:text-indigo-800 focus:bg-indigo-100 focus:border-indigo-700 transition duration-150 ease-in-out'
-            : 'block w-full ps-3 pe-4 py-2 border-l-4 border-transparent text-start text-base font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-50 hover:border-gray-300 focus:outline-none focus:text-gray-800 focus:bg-gray-50 focus:border-gray-300 transition duration-150 ease-in-out';
+            ? 'flex min-h-12 w-full items-center ps-3 pe-4 border-l-4 border-brand-800 text-start text-base font-extrabold text-brand-900 bg-brand-50'
+            : 'flex min-h-12 w-full items-center ps-3 pe-4 border-l-4 border-transparent text-start text-base font-semibold text-gray-700 hover:text-brand-900 hover:bg-brand-50 hover:border-brand-300';
 @endphp
 
-<a {{ $attributes->merge(['class' => $classes]) }}>
+<a {{ $attributes->merge(['class' => $classes]) }} @if ($active ?? false) aria-current="page" @endif>
     {{ $slot }}
 </a>

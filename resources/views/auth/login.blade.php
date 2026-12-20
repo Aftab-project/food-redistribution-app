@@ -1,25 +1,28 @@
 {{-- The login page. It came with Laravel Breeze. --}}
 <x-guest-layout>
+    {{-- The page heading --}}
+    <x-slot name="heading">{{ __('Log in') }}</x-slot>
+
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
     {{-- The form. It sends the email and password to be checked. --}}
-    <form method="POST" action="{{ route('login') }}">
+    <form method="POST" action="{{ route('login') }}" class="space-y-5">
         {{-- A hidden security token that stops other websites sending this form --}}
         @csrf
 
         <!-- Email Address -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
+            <x-label for="email" :value="__('Email')" />
+            <x-input id="email" class="mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
         <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+        <div>
+            <x-label for="password" :value="__('Password')" />
 
-            <x-text-input id="password" class="block mt-1 w-full"
+            <x-input id="password" class="mt-1 w-full"
                             type="password"
                             name="password"
                             required autocomplete="current-password" />
@@ -28,24 +31,30 @@
         </div>
 
         <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
-            </label>
-        </div>
+        <x-label inline for="remember_me">
+            <x-checkbox id="remember_me" name="remember" />
+            <span>{{ __('Remember me') }}</span>
+        </x-label>
 
-        {{-- The "forgot your password" link (if that page exists) and the Log in button --}}
-        <div class="flex items-center justify-end mt-4">
+        {{-- The Log in button, and the "forgot your password" link (if that page exists) --}}
+        <div class="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:justify-between">
             @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
+                <a class="rounded-md font-semibold text-brand-900 underline decoration-2 underline-offset-4" href="{{ route('password.request') }}">
                     {{ __('Forgot your password?') }}
                 </a>
             @endif
 
-            <x-primary-button class="ms-3">
+            <x-button>
                 {{ __('Log in') }}
-            </x-primary-button>
+            </x-button>
         </div>
+
+        {{-- A link to sign up instead --}}
+        @if (Route::has('register'))
+            <p class="border-t border-gray-200 pt-4 text-base text-gray-800">
+                {{ __('New here?') }}
+                <a href="{{ route('register') }}" class="rounded-md font-bold text-brand-900 underline decoration-2 underline-offset-4">{{ __('Register') }}</a>
+            </p>
+        @endif
     </form>
 </x-guest-layout>

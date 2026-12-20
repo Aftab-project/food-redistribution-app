@@ -9,9 +9,9 @@
 @endphp
 
 @if (isset($messages[session('status')]))
-    <p class="px-4 sm:px-0 text-sm text-green-700" role="status">{{ $messages[session('status')] }}</p>
+    <x-alert type="success">{{ $messages[session('status')] }}</x-alert>
 @endif
 
 @error('reservation')
-    <p class="px-4 sm:px-0 text-sm text-red-700" role="alert">{{ $message }}</p>
+    <x-alert type="error">{{ $message }}</x-alert>
 @enderror

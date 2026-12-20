@@ -285,3 +285,34 @@ Send notifications from ChangeReservationStatus and the scheduler jobs, queued a
 - app/Modules/Accounts (NotificationController, NotificationPolicy, notifications view), resources/views/layouts/navigation.blade.php
 - app/Modules/Reservations/Tests/NotificationEventsTest.php and app/Modules/Accounts/Tests/NotificationsTest.php
 - Commit "In-app notifications #10"
+
+## 2026-12-20, #20: Restyle UI with shared components
+
+**What was found**
+
+- Every page now uses a small set of shared Blade components in resources/views/components: button (primary, secondary, danger), card, input, textarea, select, checkbox, label, badge (allergen, dietary, date type, status, highlight), alert (success, warning, error), empty state and listing card. The old Breeze button, text-input and input-label components were removed, so each style is defined in one place.
+- The colours are named in tailwind.config.js: brand (Tailwind green, with buttons on green-800, white text about 7:1 contrast), accent (amber, for the unread badge and the focus outline) and cream (the page background). Red is only used for errors and the unknown allergens warning, and muted yellow for the best-before notice.
+- Tailwind's content list didn't include app/Modules, so styles used only in module pages were not being built. That path is now included.
+- Accessibility: a skip link, one h1 per page from the layout, aria-current on the active menu link, aria-expanded on the phone menu button, a 3px amber focus outline on everything, 44px tap targets, and an icon or words with every colour (alert icons and titles, "Allergens:" and "Diet:" labels before badges, an "Unread" badge, the current page number in pagination marked with aria-current).
+- The home page says what the app does, has "Find food" and "List food" buttons, a three-step "How it works" and a food safety note taken from the app's own rules. It has no statistics.
+- The app name comes from config('app.name') (APP_NAME) in the head, header, guest pages and home page.
+- Only views, Blade components, Tailwind config and CSS changed. No routes, controllers, actions or tests were changed, and all text the tests check for was kept.
+
+**What it shows**
+
+Shared components keep the look consistent and make later changes cheap: changing a button or badge colour is one edit.
+
+**What to say in the report**
+
+The restyle supports objective O3 (usability and accessibility). Limitations: contrast was chosen from Tailwind's colour values and not checked with an automated tool or with users; the Leaflet map controls and the map circle colour (set in resources/js/search-map.js) still use their own styles; some Breeze wording (for example "Email Password Reset Link" and title-case headings like "Update Password") was kept unchanged so the tests stay the same.
+
+**Conclusion**
+
+Use the shared components for every new page instead of writing Tailwind classes again.
+
+**Evidence**
+
+- resources/views/components, resources/views/layouts, resources/views/welcome.blade.php, resources/views/vendor/pagination
+- tailwind.config.js and resources/css/app.css
+- All 302 Pest tests pass
+- Commit "Restyle UI #20"

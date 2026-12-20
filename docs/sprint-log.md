@@ -163,6 +163,7 @@
 ### What I finished
 
 - #10 In-app notifications: Laravel database notifications (no email), queued on the database queue after the transaction saves, sent from ChangeReservationStatus, ClaimPortions and ExpireUseByListings for a new reservation (donor), confirmed with a link to the listing (recipient), cancelled (the other person), expired unconfirmed and no-show (recipient) and use-by take-down (donor); header bell with a screen-reader unread count, a Notifications page to open and mark one or all as read, owner-only by policy, included in the data export and deleted with the account; nothing is sent twice when a job runs twice (Pest tests pass).
+- #20 Restyle UI with shared components: new home page in place of the Laravel welcome page, deep green and amber look on a warm off-white background with the Nunito font from Bunny Fonts, shared Blade components (button, card, input, label, badge, alert, empty state, listing card) used on every page, restyled Laravel pagination, app name taken from APP_NAME, visible focus outline, 44px tap targets and text with every colour; only views and styling changed (all 302 Pest tests pass).
 
 ### What went well
 

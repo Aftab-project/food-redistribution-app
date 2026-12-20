@@ -1,21 +1,24 @@
 {{-- The "confirm your password" page. People see it before doing something sensitive.
      It came with Laravel Breeze. --}}
 <x-guest-layout>
+    {{-- The page heading --}}
+    <x-slot name="heading">{{ __('Confirm your password') }}</x-slot>
+
     {{-- A short explanation --}}
-    <div class="mb-4 text-sm text-gray-600">
+    <p class="mb-4 text-base text-gray-800">
         {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
-    </div>
+    </p>
 
     {{-- The form. It sends the password to be checked. --}}
-    <form method="POST" action="{{ route('password.confirm') }}">
+    <form method="POST" action="{{ route('password.confirm') }}" class="space-y-5">
         {{-- A hidden security token that stops other websites sending this form --}}
         @csrf
 
         <!-- Password -->
         <div>
-            <x-input-label for="password" :value="__('Password')" />
+            <x-label for="password" :value="__('Password')" />
 
-            <x-text-input id="password" class="block mt-1 w-full"
+            <x-input id="password" class="mt-1 w-full"
                             type="password"
                             name="password"
                             required autocomplete="current-password" />
@@ -24,10 +27,10 @@
         </div>
 
         {{-- The Confirm button --}}
-        <div class="flex justify-end mt-4">
-            <x-primary-button>
+        <div class="flex justify-end">
+            <x-button>
                 {{ __('Confirm') }}
-            </x-primary-button>
+            </x-button>
         </div>
     </form>
 </x-guest-layout>

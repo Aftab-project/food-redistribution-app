@@ -4,40 +4,24 @@
 {{-- The page language, so screen readers use the right voice --}}
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
-        <meta charset="utf-8">
-        {{-- Makes the page fit phone screens --}}
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        {{-- A security token that scripts can use when they send forms --}}
-        <meta name="csrf-token" content="{{ csrf_token() }}">
-
-        {{-- The name shown on the browser tab --}}
-        <title>{{ config('app.name', 'Laravel') }}</title>
-
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-
-        <!-- Scripts -->
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @include('layouts.partials.head')
     </head>
-    <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100">
-            {{-- The menu at the top --}}
-            @include('layouts.navigation')
+    <body class="min-h-screen bg-cream font-sans text-gray-900 antialiased">
+        @include('layouts.partials.skip-link')
 
-            <!-- Page Heading -->
+        {{-- The menu at the top --}}
+        @include('layouts.navigation')
+
+        <!-- Page Content -->
+        <main id="main" class="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
+            {{-- The page heading. Each page gives the words, and this makes it the page's one h1. --}}
             @isset($header)
-                <header class="bg-white shadow">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
-                        {{ $header }}
-                    </div>
-                </header>
+                <h1 class="mb-6 text-3xl font-extrabold leading-tight text-gray-900">
+                    {{ $header }}
+                </h1>
             @endisset
 
-            <!-- Page Content -->
-            <main>
-                {{ $slot }}
-            </main>
-        </div>
+            {{ $slot }}
+        </main>
     </body>
 </html>

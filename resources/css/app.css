@@ -2,9 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* A clear amber outline on whatever has keyboard focus, on every page, so keyboard users
+   can always see where they are. Form boxes also get a green ring from the input component. */
+@layer base {
+    :focus-visible {
+        outline: 3px solid theme('colors.accent.700');
+        outline-offset: 2px;
+    }
+}
+
 /* Issue #7: the dot in the middle of each approximate area on the search map. */
 .search-map-dot {
-    background: #4338ca;
+    background: theme('colors.brand.800');
     border: 2px solid #ffffff;
     border-radius: 9999px;
 }
