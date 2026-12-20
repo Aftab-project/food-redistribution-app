@@ -7,8 +7,8 @@
 | Sprint | Dates | Goal | Status |
 | --- | --- | --- | --- |
 | Sprint 0 | Dec 2026 | Setup and technical experiments | In progress |
-| Sprint 1 | Jan 2027 | Accounts and listings | In progress |
-| Sprint 2 | Jan 2027 | Listings, search and map | Not started |
+| Sprint 1 | Jan 2027 | Accounts and listings | Done |
+| Sprint 2 | Jan 2027 | Listings, search and map | In progress |
 | Sprint 3 | Feb 2027 | Reservations and scheduler | Not started |
 | Sprint 4 | Feb 2027 | Notifications and request board | Not started |
 | Sprint 5 | Mar 2027 | Moderation and AI assistant | Not started |
@@ -68,6 +68,36 @@
 
 - #4 Accounts, roles and data rights: registration as individual or food business with a required 18+ tick box (time saved), admin-only role changes plus an accounts:create-admin command, food business profile with a canPostListings() check, "Download my data" JSON export and password-confirmed account deletion, all behind policies and form requests (Pest tests pass).
 - #5 Allergy profile with consent: optional page to tick any of the 14 UK allergen groups, saved only with a UK GDPR consent tick (time saved); withdrawing consent deletes it straight away; included in the data export and removed on account deletion; never sent outside the app (Pest tests pass).
+
+### What went well
+
+- 
+
+### What didn't go well
+
+- 
+
+### What I'll change next sprint
+
+- 
+
+### Supervisor feedback
+
+- 
+
+---
+
+## Sprint 2
+
+**Dates:** 
+**Sprint goal:** Listings, search and map
+
+### What I planned
+
+- 
+
+### What I finished
+
 - #6 Listings with safety data: donors list food with date type, the 14 allergens (or "none"/"unknown" with a warning), dietary tags, pickup window, postcode (looked up on postcodes.io, saved as a PostGIS point with a GiST index and cached) and a private address; use-by dates can't be past, best-before past shows a notice, individuals tick the sealed/raw declaration, businesses need canPostListings(); My listings with edit and withdraw, owner-only, 10 posts an hour (Pest tests pass).
 
 ### What went well
