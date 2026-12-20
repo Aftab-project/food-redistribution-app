@@ -31,7 +31,8 @@
 ### What I finished
 
 <!-- What actually got done. If it's different from the plan, I explain why below. -->
-- 
+- #2 PostGIS radius search experiment: benchmarked ST_DWithin at 10,000 and 50,000 listings with and without a GiST index (results in docs/experiments/radius-results.md).
+- #3 Claim strategies experiment: built naive, row lock and atomic claim strategies with a local-only endpoint and k6 script; Pest shows lock and atomic never oversell (naive gave 18 reservations for 10 portions in one test run).
 
 ### What went well
 
