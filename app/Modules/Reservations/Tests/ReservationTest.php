@@ -220,7 +220,7 @@ it('puts the portions back when the donor cancels', function () {
     expect($this->listing->fresh()->portions)->toBe(4);
 });
 
-it('puts the portions back on a no-show, but not when collected or expired', function (ReservationStatus $to, int $expected) {
+it('puts the portions back on a no-show or expiry of an active listing, but not when collected', function (ReservationStatus $to, int $expected) {
     $this->listing->update(['portions' => 2]);
     $reservation = makeReservation(ReservationStatus::Confirmed, 2);
 
@@ -230,7 +230,7 @@ it('puts the portions back on a no-show, but not when collected or expired', fun
 })->with([
     'no-show' => [ReservationStatus::NoShow, 4],
     'collected' => [ReservationStatus::Collected, 2],
-    'expired' => [ReservationStatus::Expired, 2],
+    'expired' => [ReservationStatus::Expired, 4],
 ]);
 
 it('puts the portions back only once if both sides cancel', function () {

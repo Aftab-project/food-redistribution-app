@@ -164,3 +164,28 @@ it('schedules all three jobs every five minutes', function () {
             ->and($event->expression)->toBe('*/5 * * * *');
     }
 });
+
+// --- Portions on expiry ---
+
+it('puts the portions back once when an unconfirmed reservation expires on an active listing', function () {
+    scheduledReservation(ReservationStatus::Pending);
+
+    $this->travelTo(today()->addDay()->setTime(10, 0));
+    runJob(new ExpireUnconfirmedReservations);
+    runJob(new ExpireUnconfirmedReservations);
+
+    expect(Reservation::sole()->status)->toBe(ReservationStatus::Expired)
+        ->and($this->listing->fresh()->portions)->toBe(3);
+});
+
+it('does not put the portions back when the listing expires for its use-by date', function () {
+    scheduledReservation(ReservationStatus::Pending);
+    scheduledReservation(ReservationStatus::Confirmed);
+
+    $this->travelTo(today()->addDays(4));
+    runJob(new ExpireUseByListings);
+    runJob(new ExpireUseByListings);
+
+    expect(Reservation::pluck('status')->all())->toBe([ReservationStatus::Expired, ReservationStatus::Expired])
+        ->and($this->listing->fresh()->portions)->toBe(2);
+});

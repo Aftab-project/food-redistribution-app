@@ -2,6 +2,7 @@
 
 namespace App\Modules\Reservations\Actions;
 
+use App\Modules\Listings\Enums\ListingStatus;
 use App\Modules\Listings\Models\Listing;
 use App\Modules\Reservations\Enums\ReservationStatus;
 use App\Modules\Reservations\Exceptions\InvalidStatusChange;
@@ -37,6 +38,15 @@ class ChangeReservationStatus
             // On a cancel or no-show, put the portions back on the listing.
             if ($next->returnsPortions()) {
                 Listing::query()->whereKey($reservation->listing_id)->increment('portions', $reservation->portions);
+            }
+
+            // Issue #9: on expiry, put the portions back only if the listing is still active.
+            // A listing taken down for its use-by date is already withdrawn, so nothing goes back.
+            if ($next === ReservationStatus::Expired) {
+                Listing::query()
+                    ->whereKey($reservation->listing_id)
+                    ->where('status', ListingStatus::Active->value)
+                    ->increment('portions', $reservation->portions);
             }
         });
 

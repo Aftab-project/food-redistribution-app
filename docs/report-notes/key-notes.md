@@ -235,6 +235,7 @@ Use the atomic conditional update as the default claim, and keep every state cha
 - ExpireUnconfirmedReservations moves Pending reservations to Expired once the listing's pickup window has started.
 - MarkNoShows moves Confirmed reservations to NoShow once the pickup window has ended without the donor marking them Collected, and the portions go back on the listing.
 - Every change goes through ChangeReservationStatus. Each job only picks up rows still in the starting state, and ChangeReservationStatus only updates a row that is still in that state, so running a job twice (or two copies at once) changes nothing the second time. withoutOverlapping() also stops a second copy starting.
+- When a reservation becomes Expired, its portions go back on the listing, but only if the listing is still active. A listing taken down for its use-by date is withdrawn first in the same transaction, so nothing goes back to it.
 - Pest tests use time travel for each job: just before and just after each cut-off, and a second run. The no-show test checks the portions go back once (2 to 3, not 4).
 
 **What it shows**
@@ -243,7 +244,7 @@ Running the same query twice is safe because the jobs only select by the current
 
 **What to say in the report**
 
-The jobs are idempotent by design rather than by keeping a record of what has run. Limitations: a job can be up to five minutes late; as set in #8, Expired does not put portions back, so portions from a Pending reservation that expires because the donor didn't confirm stay off the listing; an expired listing is shown as Withdrawn to the donor; the scheduler only runs while my laptop is on.
+The jobs are idempotent by design rather than by keeping a record of what has run. Limitations: a job can be up to five minutes late; an expired listing is shown as Withdrawn to the donor; the scheduler only runs while my laptop is on.
 
 **Conclusion**
 
