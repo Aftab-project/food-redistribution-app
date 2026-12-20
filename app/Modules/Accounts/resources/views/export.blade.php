@@ -10,7 +10,7 @@
             <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
                 <div class="max-w-xl space-y-4">
                     <p class="text-sm text-gray-600">
-                        {{ __('You can download a copy of the data we hold about your account as a JSON file. It includes your name, email address, role, when you confirmed you are 18 or over and, for food businesses, your business profile.') }}
+                        {{ __('You can download a copy of the data we hold about your account as a JSON file. It includes your name, email address, role, when you confirmed you are 18 or over, your allergy profile and consent date if you saved one and, for food businesses, your business profile.') }}
                     </p>
 
                     <a href="{{ route('account.export.download') }}"

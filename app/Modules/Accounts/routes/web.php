@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Accounts\Http\Controllers\AllergyProfileController;
 use App\Modules\Accounts\Http\Controllers\BusinessProfileController;
 use App\Modules\Accounts\Http\Controllers\DataExportController;
 use App\Modules\Accounts\Http\Controllers\DeleteAccountController;
@@ -16,6 +17,13 @@ Route::middleware('auth')->group(function () {
 
     // Same URL and name as Breeze's delete route, so the existing form keeps working.
     Route::delete('/profile', DeleteAccountController::class)->name('profile.destroy');
+
+    // Issue #5: the allergy profile page, saving it, and withdrawing consent.
+    // There's no user number in these addresses, so each person can only
+    // ever reach their own allergy profile.
+    Route::get('/allergy-profile', [AllergyProfileController::class, 'show'])->name('allergy-profile.show');
+    Route::put('/allergy-profile', [AllergyProfileController::class, 'update'])->name('allergy-profile.update');
+    Route::delete('/allergy-profile', [AllergyProfileController::class, 'destroy'])->name('allergy-profile.destroy');
 
     Route::get('/admin/users', [UserRoleController::class, 'index'])->name('admin.users.index');
     Route::patch('/admin/users/{user}/role', [UserRoleController::class, 'update'])->name('admin.users.role');

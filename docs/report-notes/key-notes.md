@@ -102,3 +102,31 @@ Keep role changes admin-only and keep "role" out of the fillable fields.
 - app/Modules/Accounts and its tests in app/Modules/Accounts/Tests
 - Commit "Accounts, roles and data rights #4"
 
+---
+
+## 2026-12-20, #5: Optional allergy profile with consent
+
+**What was found**
+
+- Users can tick any of the 14 UK allergen groups on an "Allergy profile" page. The 14 groups are in one shared list (app/Support/Allergen.php) so listings can use the same list later.
+- Nothing is saved unless the user ticks a consent box saying allergy information may count as health data under UK GDPR, that it's optional, and that it's only used to filter listings. The consent time is saved with the profile.
+- Withdrawing consent deletes the allergy profile straight away. It is included in "Download my data" and removed when the account is deleted (cascade on delete).
+- Only the user can see or change their own profile (UserPolicy::manageAllergyProfile). The routes have no user id, so there is no address for someone else's profile.
+- Pest tests cover: no save without consent, withdrawing deletes the data, the export includes it, deletion removes it, users only see their own, and no outgoing web request is made when saving.
+
+**What it shows**
+
+Allergy data is treated as special category (health) data: it's opt-in, needs explicit consent, can be withdrawn at any time, and is covered by the rights of access and erasure (UK GDPR Articles 9, 7(3), 15 and 17).
+
+**What to say in the report**
+
+The allergy profile is optional and consent-based, and withdrawing consent deletes the data rather than just hiding it. Limitations: the "never sent outside the app" test only proves no outgoing web request happens when saving; the Chatbase widget (#13) must also be checked so it never receives allergy data. The search filter that uses the profile comes with #7. Users must tick at least one allergen to save; to have no profile they withdraw consent instead.
+
+**Conclusion**
+
+Keep allergy data in its own table, saved only with consent, and delete it on withdrawal.
+
+**Evidence**
+
+- app/Modules/Accounts (AllergyProfile, SaveAllergyProfile, WithdrawAllergyConsent) and app/Modules/Accounts/Tests/AllergyProfileTest.php
+- Commit "Allergy profile with consent #5"

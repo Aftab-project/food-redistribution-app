@@ -38,6 +38,11 @@
                             {{ __('Profile') }}
                         </x-dropdown-link>
 
+                        {{-- Issue #5: link to the allergy profile page. --}}
+                        <x-dropdown-link :href="route('allergy-profile.show')">
+                            {{ __('Allergy profile') }}
+                        </x-dropdown-link>
+
                         <x-dropdown-link :href="route('account.export')">
                             {{ __('Download my data') }}
                         </x-dropdown-link>
@@ -92,6 +97,11 @@
             <div class="mt-3 space-y-1">
                 <x-responsive-nav-link :href="route('profile.edit')">
                     {{ __('Profile') }}
+                </x-responsive-nav-link>
+
+                {{-- Issue #5: the same link for the mobile menu. --}}
+                <x-responsive-nav-link :href="route('allergy-profile.show')">
+                    {{ __('Allergy profile') }}
                 </x-responsive-nav-link>
 
                 <x-responsive-nav-link :href="route('account.export')">

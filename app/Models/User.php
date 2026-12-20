@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Modules\Accounts\Enums\Role;
+use App\Modules\Accounts\Models\AllergyProfile;
 use App\Modules\Accounts\Models\BusinessProfile;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -40,6 +41,13 @@ class User extends Authenticatable
     public function businessProfile(): HasOne
     {
         return $this->hasOne(BusinessProfile::class);
+    }
+
+    // Each user can have one allergy profile, but only if they've agreed to it.
+    // Most users won't have one, and the app works fine without it.
+    public function allergyProfile(): HasOne
+    {
+        return $this->hasOne(AllergyProfile::class);
     }
 
     public function isAdmin(): bool

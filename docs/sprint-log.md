@@ -67,6 +67,7 @@
 ### What I finished
 
 - #4 Accounts, roles and data rights: registration as individual or food business with a required 18+ tick box (time saved), admin-only role changes plus an accounts:create-admin command, food business profile with a canPostListings() check, "Download my data" JSON export and password-confirmed account deletion, all behind policies and form requests (Pest tests pass).
+- #5 Allergy profile with consent: optional page to tick any of the 14 UK allergen groups, saved only with a UK GDPR consent tick (time saved); withdrawing consent deletes it straight away; included in the data export and removed on account deletion; never sent outside the app (Pest tests pass).
 
 ### What went well
 

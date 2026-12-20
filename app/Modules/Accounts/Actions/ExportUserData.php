@@ -14,6 +14,9 @@ class ExportUserData
     {
         $profile = $user->businessProfile;
 
+        // Get their allergy profile (this is empty if they never gave consent).
+        $allergies = $user->allergyProfile;
+
         return [
             'exported_at' => now()->toIso8601String(),
             'account' => [
@@ -31,6 +34,13 @@ class ExportUserData
                 'food_business_registration_number' => $profile->food_business_registration_number,
                 'created_at' => $profile->created_at?->toIso8601String(),
                 'updated_at' => $profile->updated_at?->toIso8601String(),
+            ] : null,
+
+            // Issue #5: their allergy profile and the date they gave consent.
+            // If they haven't saved one (or withdrew consent), this is just empty (null).
+            'allergy_profile' => $allergies ? [
+                'allergens' => $allergies->allergens,
+                'consented_at' => $allergies->consented_at->toIso8601String(),
             ] : null,
         ];
     }

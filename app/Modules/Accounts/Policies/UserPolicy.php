@@ -48,4 +48,12 @@ class UserPolicy
     {
         return $user->is($account);
     }
+
+    // Can this person see, save or withdraw this allergy profile?
+    // Only if it's their own. Nobody else can see someone's allergies,
+    // not even moderators or admins.
+    public function manageAllergyProfile(User $user, User $account): bool
+    {
+        return $user->is($account);
+    }
 }

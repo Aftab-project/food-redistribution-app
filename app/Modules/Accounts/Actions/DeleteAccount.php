@@ -9,7 +9,7 @@ class DeleteAccount
 {
     /**
      * Delete the user and their personal data.
-     * The business profile is removed by the database (cascade on delete).
+     * The business profile and allergy profile are removed by the database (cascade on delete).
      */
     public function handle(User $user): void
     {
