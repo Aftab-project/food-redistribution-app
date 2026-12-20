@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
  *   routes/web.php          web routes (with the "web" middleware)
  *   resources/views         views, used as "modulename::view" (e.g. "listings::index")
  *   database/migrations     migrations, run by "php artisan migrate"
+ *   Console/Commands        Artisan commands
  */
 class ModuleServiceProvider extends ServiceProvider
 {
@@ -50,6 +51,17 @@ class ModuleServiceProvider extends ServiceProvider
         $migrations = $modulePath.'/database/migrations';
         if (is_dir($migrations)) {
             $this->loadMigrationsFrom($migrations);
+        }
+
+        // Each file in Console/Commands is one command class, e.g.
+        // app/Modules/Reservations/Console/Commands/Foo.php is App\Modules\Reservations\Console\Commands\Foo.
+        $commands = $modulePath.'/Console/Commands';
+        if (is_dir($commands) && $this->app->runningInConsole()) {
+            $namespace = 'App\\Modules\\'.basename($modulePath).'\\Console\\Commands\\';
+
+            foreach (glob($commands.'/*.php') as $file) {
+                $this->commands([$namespace.basename($file, '.php')]);
+            }
         }
     }
 }
