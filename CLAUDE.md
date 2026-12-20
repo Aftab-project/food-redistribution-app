@@ -75,3 +75,9 @@ Feature modules go in app/Modules: Accounts, Listings, Matching, Reservations, R
 - Use British English and plain language in anything users will see.
 - Keep my existing comments when editing code.
 - Keep code and comments simple and easy to follow, so I can explain every part in my report and viva.
+
+- Keep replies short. No long explanations unless I ask for them.
+- Only read the files the task needs. Don't scan the whole project.
+- Don't ask questions you can answer from CLAUDE.md or the code. Only ask when a decision is really mine to make.
+- Don't repeat back my prompt or summarise what you're about to do in detail. Just do the task, then give a short summary of what changed.
+- Don't rerun the full test suite after every small edit. Run the related tests, then the full suite once at the end.
