@@ -1,9 +1,19 @@
 <?php
 
+use App\Modules\Listings\Jobs\ExpireUseByListings;
+use App\Modules\Reservations\Jobs\ExpireUnconfirmedReservations;
+use App\Modules\Reservations\Jobs\MarkNoShows;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 // An example terminal command that came with Laravel. It prints a quote.
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+// Issue #9: the scheduler puts these jobs on the database queue every five minutes.
+// withoutOverlapping() stops a second copy starting while one is still running.
+Schedule::job(new ExpireUseByListings)->everyFiveMinutes()->withoutOverlapping();
+Schedule::job(new ExpireUnconfirmedReservations)->everyFiveMinutes()->withoutOverlapping();
+Schedule::job(new MarkNoShows)->everyFiveMinutes()->withoutOverlapping();

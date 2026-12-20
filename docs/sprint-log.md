@@ -131,6 +131,7 @@
 ### What I finished
 
 - #8 Reservation state machine: logged-in users reserve portions from a listing page using the atomic conditional update on the real listings table (lock and naive still selectable in config), never their own, withdrawn or past use-by food; Pending, Confirmed, Collected, Cancelled, NoShow and Expired with allowed changes only in ReservationStatus::allowedNext(); donor confirms (address then shown to the recipient) and marks Collected, either side cancels and portions go back; My reservations page and Requests for my food on My listings; policies on every action, 10 claims an hour (Pest tests pass, including 25 concurrent processes on 10 portions).
+- #9 Scheduler for expiry and no-shows: three queued jobs run every five minutes by the Laravel scheduler, all through ChangeReservationStatus: past use-by listings are withdrawn and their Pending and Confirmed reservations expired; Pending reservations not confirmed by the start of the pickup window are expired; Confirmed reservations not collected by the end of the window become NoShow and the portions go back; running a job twice changes nothing (Pest tests with time travel pass).
 
 ### What went well
 

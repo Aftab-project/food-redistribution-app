@@ -225,3 +225,32 @@ Use the atomic conditional update as the default claim, and keep every state cha
 - app/Modules/Reservations (ClaimPortions, ChangeReservationStatus, ReservationStatus, ReservationPolicy, ReservationController, views, reservations migration)
 - app/Modules/Reservations/Tests/ReservationTest.php and ReservationConcurrencyTest.php
 - Commit "Reservation state machine #8"
+
+## 2026-12-20, #9: Scheduler for expiry and no-shows
+
+**What was found**
+
+- Three jobs run every five minutes with the Laravel scheduler, which puts them on the database queue (routes/console.php). No Redis.
+- ExpireUseByListings withdraws active listings whose use-by date was before today (the use-by day itself still counts as OK) and moves their Pending and Confirmed reservations to Expired. Best-before listings are left alone.
+- ExpireUnconfirmedReservations moves Pending reservations to Expired once the listing's pickup window has started.
+- MarkNoShows moves Confirmed reservations to NoShow once the pickup window has ended without the donor marking them Collected, and the portions go back on the listing.
+- Every change goes through ChangeReservationStatus. Each job only picks up rows still in the starting state, and ChangeReservationStatus only updates a row that is still in that state, so running a job twice (or two copies at once) changes nothing the second time. withoutOverlapping() also stops a second copy starting.
+- Pest tests use time travel for each job: just before and just after each cut-off, and a second run. The no-show test checks the portions go back once (2 to 3, not 4).
+
+**What it shows**
+
+Running the same query twice is safe because the jobs only select by the current state and the state change itself is a conditional update.
+
+**What to say in the report**
+
+The jobs are idempotent by design rather than by keeping a record of what has run. Limitations: a job can be up to five minutes late; as set in #8, Expired does not put portions back, so portions from a Pending reservation that expires because the donor didn't confirm stay off the listing; an expired listing is shown as Withdrawn to the donor; the scheduler only runs while my laptop is on.
+
+**Conclusion**
+
+Use three small scheduled jobs that all go through ChangeReservationStatus, selected by current state, so they are safe to run again.
+
+**Evidence**
+
+- app/Modules/Listings/Jobs/ExpireUseByListings.php, app/Modules/Reservations/Jobs (ExpireUnconfirmedReservations, MarkNoShows), routes/console.php
+- app/Modules/Reservations/Tests/SchedulerTest.php
+- Commit "Scheduler for expiry and no-shows #9"
