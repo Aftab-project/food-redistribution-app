@@ -14,6 +14,7 @@ use Tests\TestCase;
 |
 */
 
+// Every test in tests/Feature and in the modules gets a fresh, empty database.
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature', '../app/Modules');
@@ -29,6 +30,7 @@ pest()->extend(TestCase::class)
 |
 */
 
+// An example check that came with Pest. I don't use it yet.
 expect()->extend('toBeOne', function () {
     return $this->toBe(1);
 });
@@ -44,6 +46,7 @@ expect()->extend('toBeOne', function () {
 |
 */
 
+// An example helper that came with Pest. I don't use it yet.
 function something()
 {
     // ..

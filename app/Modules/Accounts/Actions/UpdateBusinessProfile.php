@@ -5,6 +5,7 @@ namespace App\Modules\Accounts\Actions;
 use App\Models\User;
 use App\Modules\Accounts\Models\BusinessProfile;
 
+// This file saves a food business's details: its name and its food business registration number.
 class UpdateBusinessProfile
 {
     /**
@@ -14,6 +15,8 @@ class UpdateBusinessProfile
      */
     public function handle(User $user, array $data): BusinessProfile
     {
+        // If they don't have a business profile yet, make one.
+        // If they do, replace the old details with the new ones.
         return $user->businessProfile()->updateOrCreate([], $data);
     }
 }

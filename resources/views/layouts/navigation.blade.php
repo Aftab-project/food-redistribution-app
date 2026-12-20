@@ -1,3 +1,5 @@
+{{-- The menu at the top of every logged-in page. It came with Laravel Breeze, and I added links
+     for issue #4. Alpine keeps track of whether the phone menu is open. --}}
 <nav x-data="{ open: false }" class="bg-white border-b border-gray-100">
     <!-- Primary Navigation Menu -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -21,6 +23,7 @@
             <!-- Settings Dropdown -->
             <div class="hidden sm:flex sm:items-center sm:ms-6">
                 <x-dropdown align="right" width="48">
+                    {{-- The button with their name that opens the menu --}}
                     <x-slot name="trigger">
                         <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
                             <div>{{ Auth::user()->name }}</div>
@@ -33,6 +36,7 @@
                         </button>
                     </x-slot>
 
+                    {{-- What's inside the menu --}}
                     <x-slot name="content">
                         <x-dropdown-link :href="route('profile.edit')">
                             {{ __('Profile') }}
@@ -43,10 +47,12 @@
                             {{ __('Allergy profile') }}
                         </x-dropdown-link>
 
+                        {{-- Issue #4: link to the "Download my data" page. --}}
                         <x-dropdown-link :href="route('account.export')">
                             {{ __('Download my data') }}
                         </x-dropdown-link>
 
+                        {{-- Issue #4: only admins see the "Manage users" link. --}}
                         @can('viewAny', App\Models\User::class)
                             <x-dropdown-link :href="route('admin.users.index')">
                                 {{ __('Manage users') }}
@@ -54,6 +60,7 @@
                         @endcan
 
                         <!-- Authentication -->
+                        {{-- Logging out sends a form (not a plain link), so other websites can't log people out --}}
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
 
@@ -88,6 +95,7 @@
         </div>
 
         <!-- Responsive Settings Options -->
+        {{-- Their name and email at the top of the phone menu --}}
         <div class="pt-4 pb-1 border-t border-gray-200">
             <div class="px-4">
                 <div class="font-medium text-base text-gray-800">{{ Auth::user()->name }}</div>
@@ -104,10 +112,12 @@
                     {{ __('Allergy profile') }}
                 </x-responsive-nav-link>
 
+                {{-- Issue #4: the same "Download my data" link for the phone menu. --}}
                 <x-responsive-nav-link :href="route('account.export')">
                     {{ __('Download my data') }}
                 </x-responsive-nav-link>
 
+                {{-- Issue #4: only admins see the "Manage users" link. --}}
                 @can('viewAny', App\Models\User::class)
                     <x-responsive-nav-link :href="route('admin.users.index')">
                         {{ __('Manage users') }}

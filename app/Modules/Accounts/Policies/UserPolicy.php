@@ -7,6 +7,7 @@ use App\Models\User;
 /**
  * Who can do what with a user account. $user is the logged-in user, $account is the account being acted on.
  */
+// Each function answers one question with yes (true) or no (false).
 class UserPolicy
 {
     /**
@@ -14,6 +15,7 @@ class UserPolicy
      */
     public function viewAny(User $user): bool
     {
+        // Yes only if the logged-in person is an admin.
         return $user->isAdmin();
     }
 
@@ -22,6 +24,7 @@ class UserPolicy
      */
     public function changeRole(User $user, User $account): bool
     {
+        // Yes only if they're an admin AND the account isn't their own.
         return $user->isAdmin() && ! $user->is($account);
     }
 
@@ -30,6 +33,7 @@ class UserPolicy
      */
     public function updateBusinessProfile(User $user, User $account): bool
     {
+        // Yes only if it's their own account AND they're a food business.
         return $user->is($account) && $account->isFoodBusiness();
     }
 
@@ -38,6 +42,7 @@ class UserPolicy
      */
     public function export(User $user, User $account): bool
     {
+        // Yes only if it's their own account.
         return $user->is($account);
     }
 
@@ -46,6 +51,7 @@ class UserPolicy
      */
     public function delete(User $user, User $account): bool
     {
+        // Yes only if it's their own account.
         return $user->is($account);
     }
 

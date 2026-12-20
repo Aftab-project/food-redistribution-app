@@ -1,5 +1,8 @@
+{{-- The "choose a new password" page, opened from the emailed link. It came with Laravel Breeze. --}}
 <x-guest-layout>
+    {{-- The form. It sends the new password to be saved. --}}
     <form method="POST" action="{{ route('password.store') }}">
+        {{-- A hidden security token that stops other websites sending this form --}}
         @csrf
 
         <!-- Password Reset Token -->
@@ -30,6 +33,7 @@
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
+        {{-- The Reset Password button --}}
         <div class="flex items-center justify-end mt-4">
             <x-primary-button>
                 {{ __('Reset Password') }}

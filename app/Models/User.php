@@ -18,9 +18,12 @@ use Illuminate\Notifications\Notifiable;
 // It is only set in code (registration, the admin role page and the create-admin command).
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
+// This file describes a user account: what's saved about them and what they're allowed to do.
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
+    // HasFactory lets my tests make pretend users quickly.
+    // Notifiable lets the app send them in-app notifications later on.
     use HasFactory, Notifiable;
 
     /**
@@ -30,14 +33,19 @@ class User extends Authenticatable
      */
     protected function casts(): array
     {
+        // Tell Laravel how to treat some of the saved values.
         return [
+            // These are dates and times.
             'email_verified_at' => 'datetime',
+            // The password is always scrambled (hashed) before it's saved, so I never store the real one.
             'password' => 'hashed',
+            // The role is turned into one of the four roles in Role.php.
             'role' => Role::class,
             'age_confirmed_at' => 'datetime',
         ];
     }
 
+    // Each food business has one business profile with its name and registration number.
     public function businessProfile(): HasOne
     {
         return $this->hasOne(BusinessProfile::class);
@@ -50,11 +58,13 @@ class User extends Authenticatable
         return $this->hasOne(AllergyProfile::class);
     }
 
+    // Is this person an admin? Yes or no.
     public function isAdmin(): bool
     {
         return $this->role === Role::Admin;
     }
 
+    // Is this person a food business? Yes or no.
     public function isFoodBusiness(): bool
     {
         return $this->role === Role::FoodBusiness;
@@ -65,6 +75,7 @@ class User extends Authenticatable
      */
     public function hasFoodBusinessRegistration(): bool
     {
+        // Yes if they have a business profile and the number box isn't empty.
         return filled($this->businessProfile?->food_business_registration_number);
     }
 
@@ -75,9 +86,13 @@ class User extends Authenticatable
      */
     public function canPostListings(): bool
     {
+        // Pick the answer based on their role.
         return match ($this->role) {
+            // Individuals can always post.
             Role::Individual => true,
+            // Food businesses can post only once they've added their registration number.
             Role::FoodBusiness => $this->hasFoodBusinessRegistration(),
+            // Anyone else (moderators and admins) can't post.
             default => false,
         };
     }

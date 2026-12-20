@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
+// This file handles the "Forgot your password?" page. It came with Laravel Breeze.
 class PasswordResetLinkController extends Controller
 {
     /**
@@ -16,6 +17,7 @@ class PasswordResetLinkController extends Controller
      */
     public function create(): View
     {
+        // Show the page where they type their email.
         return view('auth.forgot-password');
     }
 
@@ -26,6 +28,7 @@ class PasswordResetLinkController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        // Check they typed a real email address.
         $request->validate([
             'email' => ['required', 'email'],
         ]);
@@ -37,6 +40,7 @@ class PasswordResetLinkController extends Controller
             $request->only('email')
         );
 
+        // If the link was sent, say so. If not, show what went wrong.
         return $status == Password::RESET_LINK_SENT
                     ? back()->with('status', __($status))
                     : back()->withInput($request->only('email'))

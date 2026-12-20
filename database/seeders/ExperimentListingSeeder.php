@@ -20,14 +20,19 @@ class ExperimentListingSeeder extends Seeder
 
     public const MAX_LNG = 0.33;
 
+    // This runs when I fill the table.
     public function run(): void
     {
+        // How many listings to make (50,000 unless I change it).
         $count = config('experiment.listings');
 
         // Start empty so each run has exactly $count rows.
         DB::table('experiment_listings')->truncate();
 
         // Let PostgreSQL make all the rows in one statement, which is much faster than a PHP loop.
+        // Each listing gets a random spot inside the London box,
+        // a random expiry time in the next 7 days, and 1 to 10 portions.
+        // generate_series repeats this $count times.
         DB::insert('
             INSERT INTO experiment_listings (location, expires_at, quantity)
             SELECT
@@ -44,6 +49,7 @@ class ExperimentListingSeeder extends Seeder
         // Update the table statistics so the query planner knows the new size.
         DB::statement('ANALYZE experiment_listings');
 
+        // Tell me how many were made.
         $this->command?->info("Created {$count} experiment listings.");
     }
 }

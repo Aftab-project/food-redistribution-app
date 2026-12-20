@@ -2,6 +2,7 @@
 
 use App\Models\User;
 
+// The "confirm your password" page opens.
 test('confirm password screen can be rendered', function () {
     $user = User::factory()->create();
 
@@ -10,6 +11,7 @@ test('confirm password screen can be rendered', function () {
     $response->assertStatus(200);
 });
 
+// The right password is accepted.
 test('password can be confirmed', function () {
     $user = User::factory()->create();
 
@@ -21,6 +23,7 @@ test('password can be confirmed', function () {
     $response->assertSessionHasNoErrors();
 });
 
+// The wrong password shows an error.
 test('password is not confirmed with invalid password', function () {
     $user = User::factory()->create();
 

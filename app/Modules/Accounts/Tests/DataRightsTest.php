@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\DB;
 
 // Issue #4: "Download my data" and "Delete my account".
 
+// The "Download my data" page opens.
 it('shows the Download my data page', function () {
     $this->actingAs(User::factory()->create())
         ->get(route('account.export'))
@@ -13,10 +14,13 @@ it('shows the Download my data page', function () {
         ->assertSee('Download my data');
 });
 
+// Someone who isn't logged in is sent to the login page.
 it('needs the user to be logged in to export', function () {
     $this->get(route('account.export.download'))->assertRedirect('/login');
 });
 
+// The download has their own details, and nothing about anyone else.
+// It also never includes the password.
 it('downloads a JSON file with only the user\'s own data', function () {
     $user = User::factory()->role(Role::FoodBusiness)->create(['email' => 'me@example.com']);
     $user->businessProfile()->create(['business_name' => 'My Shop', 'food_business_registration_number' => 'FBR-1']);
@@ -39,6 +43,8 @@ it('downloads a JSON file with only the user\'s own data', function () {
         ->not->toContain('"password"');
 });
 
+// Deleting the account removes the account, the business profile and the saved sessions,
+// and logs them out.
 it('deletes the account, its personal data and logs the user out', function () {
     $user = User::factory()->role(Role::FoodBusiness)->create();
     $user->businessProfile()->create(['business_name' => 'My Shop']);
@@ -57,6 +63,7 @@ it('deletes the account, its personal data and logs the user out', function () {
         ->and(DB::table('sessions')->where('user_id', $user->id)->exists())->toBeFalse();
 });
 
+// With the wrong password, the account is not deleted and an error shows.
 it('does not delete the account with the wrong password', function () {
     $user = User::factory()->create();
 
@@ -69,6 +76,7 @@ it('does not delete the account with the wrong password', function () {
     expect($user->fresh())->not->toBeNull();
 });
 
+// Nobody can export or delete someone else's account, only their own.
 it('only lets users export or delete their own account', function () {
     $user = User::factory()->create();
     $other = User::factory()->create();

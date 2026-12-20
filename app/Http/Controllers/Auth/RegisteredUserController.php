@@ -10,6 +10,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
+// This file handles the sign-up page. It came with Laravel Breeze,
+// but I changed it to use my own Accounts module.
 class RegisteredUserController extends Controller
 {
     /**
@@ -17,6 +19,7 @@ class RegisteredUserController extends Controller
      */
     public function create(): View
     {
+        // Show the sign-up page.
         return view('auth.register');
     }
 
@@ -27,12 +30,16 @@ class RegisteredUserController extends Controller
      */
     public function store(RegisterRequest $request, RegisterUser $registerUser): RedirectResponse
     {
+        // Make the new account from the checked form.
         $user = $registerUser->handle($request->validated());
 
+        // Let the rest of the app know someone signed up (this sends the verify email link).
         event(new Registered($user));
 
+        // Log them in straight away.
         Auth::login($user);
 
+        // Take them to their dashboard.
         return redirect(route('dashboard', absolute: false));
     }
 }

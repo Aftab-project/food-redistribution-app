@@ -1,3 +1,4 @@
+{{-- The "name and email" part of the profile page. It came with Laravel Breeze. --}}
 <section>
     <header>
         <h2 class="text-lg font-medium text-gray-900">
@@ -9,25 +10,32 @@
         </p>
     </header>
 
+    {{-- A separate hidden form for sending another verify email link --}}
     <form id="send-verification" method="post" action="{{ route('verification.send') }}">
         @csrf
     </form>
 
+    {{-- The main form. It sends the name and email to be saved. --}}
     <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-6">
+        {{-- A hidden security token that stops other websites sending this form --}}
         @csrf
+        {{-- Tells Laravel this form is changing something that already exists --}}
         @method('patch')
 
+        {{-- The name box --}}
         <div>
             <x-input-label for="name" :value="__('Name')" />
             <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $user->name)" required autofocus autocomplete="name" />
             <x-input-error class="mt-2" :messages="$errors->get('name')" />
         </div>
 
+        {{-- The email box --}}
         <div>
             <x-input-label for="email" :value="__('Email')" />
             <x-text-input id="email" name="email" type="email" class="mt-1 block w-full" :value="old('email', $user->email)" required autocomplete="username" />
             <x-input-error class="mt-2" :messages="$errors->get('email')" />
 
+            {{-- If their email isn't verified, say so and offer to send the link again --}}
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
                 <div>
                     <p class="text-sm mt-2 text-gray-800">
@@ -47,6 +55,7 @@
             @endif
         </div>
 
+        {{-- The Save button, and a "Saved." message that disappears after 2 seconds --}}
         <div class="flex items-center gap-4">
             <x-primary-button>{{ __('Save') }}</x-primary-button>
 

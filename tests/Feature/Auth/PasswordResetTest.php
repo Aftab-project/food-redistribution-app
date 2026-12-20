@@ -4,12 +4,14 @@ use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Notification;
 
+// The "forgot your password" page opens.
 test('reset password link screen can be rendered', function () {
     $response = $this->get('/forgot-password');
 
     $response->assertStatus(200);
 });
 
+// Asking for a reset link sends one to the user.
 test('reset password link can be requested', function () {
     Notification::fake();
 
@@ -20,6 +22,7 @@ test('reset password link can be requested', function () {
     Notification::assertSentTo($user, ResetPassword::class);
 });
 
+// The link in the message opens the "choose a new password" page.
 test('reset password screen can be rendered', function () {
     Notification::fake();
 
@@ -36,6 +39,7 @@ test('reset password screen can be rendered', function () {
     });
 });
 
+// Using the link to set a new password works and goes to the login page.
 test('password can be reset with valid token', function () {
     Notification::fake();
 

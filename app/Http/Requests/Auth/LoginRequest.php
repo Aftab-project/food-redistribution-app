@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
+// This file checks the login form and stops people guessing passwords.
+// It came with Laravel Breeze.
 class LoginRequest extends FormRequest
 {
     /**
@@ -22,6 +24,7 @@ class LoginRequest extends FormRequest
      */
     public function authorize(): bool
     {
+        // Anyone can try to log in.
         return true;
     }
 
@@ -33,6 +36,7 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
+            // An email address and a password are both needed.
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
         ];
@@ -45,8 +49,11 @@ class LoginRequest extends FormRequest
      */
     public function authenticate(): void
     {
+        // First, make sure they haven't had too many wrong tries.
         $this->ensureIsNotRateLimited();
 
+        // Try to log in with the email and password.
+        // If it doesn't work, count it as a wrong try and show an error.
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
@@ -55,6 +62,7 @@ class LoginRequest extends FormRequest
             ]);
         }
 
+        // It worked, so reset their count of wrong tries.
         RateLimiter::clear($this->throttleKey());
     }
 
@@ -65,12 +73,15 @@ class LoginRequest extends FormRequest
      */
     public function ensureIsNotRateLimited(): void
     {
+        // If they've had fewer than 5 wrong tries, let them carry on.
         if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
             return;
         }
 
+        // Otherwise they're locked out for a while. Let the rest of the app know.
         event(new Lockout($this));
 
+        // Work out how long until they can try again, and tell them.
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
@@ -86,16 +97,20 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
+        // If I've already worked out the key, reuse it.
         if ($this->throttleKey !== null) {
             return $this->throttleKey;
         }
 
+        // Look up the account for the email they typed, if there is one.
         $email = $this->input('email');
 
         $user = is_string($email) && $email !== ''
             ? Auth::getProvider()->retrieveByCredentials(['email' => $email])
             : null;
 
+        // The key is the account (or the email typed) plus their IP address,
+        // so wrong tries are counted for each person on each device.
         return $this->throttleKey = $user
             ? 'user:'.$user->getAuthIdentifier().'|'.$this->ip()
             : Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());

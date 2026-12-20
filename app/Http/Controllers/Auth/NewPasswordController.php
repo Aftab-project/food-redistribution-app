@@ -14,6 +14,8 @@ use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
+// This file lets someone choose a new password after clicking a reset link.
+// It came with Laravel Breeze.
 class NewPasswordController extends Controller
 {
     /**
@@ -21,6 +23,7 @@ class NewPasswordController extends Controller
      */
     public function create(Request $request): View
     {
+        // Show the "choose a new password" page.
         return view('auth.reset-password', ['request' => $request]);
     }
 
@@ -31,6 +34,7 @@ class NewPasswordController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        // Check the form: the secret reset code, a real email, and a strong new password typed twice.
         $request->validate([
             'token' => ['required'],
             'email' => ['required', 'email'],
@@ -43,11 +47,14 @@ class NewPasswordController extends Controller
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function (User $user) use ($request) {
+                // Save the scrambled new password, and a new "remember me" code
+                // so any old "remember me" logins stop working.
                 $user->forceFill([
                     'password' => Hash::make($request->password),
                     'remember_token' => Str::random(60),
                 ])->save();
 
+                // Let the rest of the app know the password was changed.
                 event(new PasswordReset($user));
             }
         );

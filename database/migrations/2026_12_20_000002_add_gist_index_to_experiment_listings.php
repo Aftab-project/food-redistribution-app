@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Schema;
 // so it can be rolled back to benchmark the search without it.
 return new class extends Migration
 {
+    // This part adds the index to the location column.
+    // The index lets the database skip listings that are far away instead of checking every row.
     public function up(): void
     {
         Schema::table('experiment_listings', function (Blueprint $table) {
@@ -16,6 +18,7 @@ return new class extends Migration
         });
     }
 
+    // This part removes the index again, so I can time the search without it.
     public function down(): void
     {
         Schema::table('experiment_listings', function (Blueprint $table) {

@@ -5,6 +5,8 @@ use App\Modules\Accounts\Enums\Role;
 
 // Issue #4: registration with a role and the 18+ confirmation.
 
+// A filled-in sign-up form that the tests below can reuse.
+// Each test can swap out any field to try something different.
 function registrationData(array $overrides = []): array
 {
     return array_merge([
@@ -17,6 +19,8 @@ function registrationData(array $overrides = []): array
     ], $overrides);
 }
 
+// An individual signs up. Their role and the time they confirmed they're 18+ are saved,
+// and they're logged in.
 it('registers an individual and saves when they confirmed they are 18 or over', function () {
     $this->freezeSecond();
 
@@ -28,12 +32,14 @@ it('registers an individual and saves when they confirmed they are 18 or over', 
     $this->assertAuthenticatedAs($user);
 });
 
+// Someone signs up as a food business and gets that role.
 it('registers a food business', function () {
     $this->post('/register', registrationData(['role' => 'food_business']));
 
     expect(User::where('email', 'sam@example.com')->first()->role)->toBe(Role::FoodBusiness);
 });
 
+// Without the 18+ box ticked, no account is made.
 it('fails without the 18+ tick box', function () {
     $this->post('/register', registrationData(['age_confirmed' => null]))
         ->assertSessionHasErrors('age_confirmed');
@@ -42,18 +48,21 @@ it('fails without the 18+ tick box', function () {
     expect(User::count())->toBe(0);
 });
 
+// Without picking a role, no account is made.
 it('fails without a role', function () {
     $this->post('/register', registrationData(['role' => null]))->assertSessionHasErrors('role');
 
     expect(User::count())->toBe(0);
 });
 
+// Someone tries to sign up as a moderator or an admin. They're refused.
 it('does not let a new user register as moderator or admin', function (string $role) {
     $this->post('/register', registrationData(['role' => $role]))->assertSessionHasErrors('role');
 
     expect(User::count())->toBe(0);
 })->with(['moderator', 'admin']);
 
+// The sign-up form shows the role choice and the 18+ box, but no admin option.
 it('shows the role choice and 18+ tick box on the form', function () {
     $this->get('/register')
         ->assertOk()

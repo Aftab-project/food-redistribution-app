@@ -3,16 +3,20 @@
 // Run with:
 //   k6 run -e BASE_URL=http://food-distribution.test -e LISTING=1 -e VUS=100 evaluation/k6/claim-burst.js
 
+// The k6 tools I need: sending requests, checking replies, and counting.
 import http from 'k6/http';
 import { check } from 'k6';
 import { Counter } from 'k6/metrics';
 
+// Where the app is running, and which listing to claim. These can be changed with -e.
 const BASE_URL = __ENV.BASE_URL || 'http://food-distribution.test';
 const LISTING = __ENV.LISTING || '1';
 
+// Two counters: claims that worked, and claims that were refused.
 const reserved = new Counter('claims_reserved');
 const refused = new Counter('claims_refused');
 
+// How the test runs.
 export const options = {
     scenarios: {
         burst: {
@@ -24,6 +28,7 @@ export const options = {
     },
 };
 
+// What each virtual user does: send one claim.
 export default function () {
     const res = http.post(
         `${BASE_URL}/experiment/claims/${LISTING}`,
@@ -34,6 +39,7 @@ export default function () {
     // 201 = reserved, 409 = no portions left. Anything else is an error.
     check(res, { 'reserved or refused': (r) => r.status === 201 || r.status === 409 });
 
+    // Add to the right counter.
     if (res.status === 201) reserved.add(1);
     if (res.status === 409) refused.add(1);
 }

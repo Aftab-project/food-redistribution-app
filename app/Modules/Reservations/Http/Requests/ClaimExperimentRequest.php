@@ -13,9 +13,11 @@ class ClaimExperimentRequest extends FormRequest
         return true;
     }
 
+    // The rules the request has to follow.
     public function rules(): array
     {
         return [
+            // A user number is needed, and it must be a whole number of 1 or more.
             'user_id' => ['required', 'integer', 'min:1'],
         ];
     }

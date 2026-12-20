@@ -10,8 +10,10 @@ use Illuminate\Support\Facades\Route;
 // Issue #4: accounts, roles and data rights. Every route needs a logged-in user;
 // the policies (checked in the controllers and form requests) decide the rest.
 Route::middleware('auth')->group(function () {
+    // Saving the food business details form.
     Route::put('/profile/business', [BusinessProfileController::class, 'update'])->name('business-profile.update');
 
+    // The "My data" page, and the link that downloads their data as a file.
     Route::get('/my-data', [DataExportController::class, 'show'])->name('account.export');
     Route::get('/my-data/download', [DataExportController::class, 'download'])->name('account.export.download');
 
@@ -25,6 +27,7 @@ Route::middleware('auth')->group(function () {
     Route::put('/allergy-profile', [AllergyProfileController::class, 'update'])->name('allergy-profile.update');
     Route::delete('/allergy-profile', [AllergyProfileController::class, 'destroy'])->name('allergy-profile.destroy');
 
+    // The admin's "Manage users" page, and changing someone's role from it.
     Route::get('/admin/users', [UserRoleController::class, 'index'])->name('admin.users.index');
     Route::patch('/admin/users/{user}/role', [UserRoleController::class, 'update'])->name('admin.users.role');
 });

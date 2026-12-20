@@ -7,9 +7,16 @@ namespace App\Modules\Accounts\Enums;
  */
 enum Role: string
 {
+    // Someone giving away or collecting food for themselves.
     case Individual = 'individual';
+
+    // A small food business, like a café or bakery.
     case FoodBusiness = 'food_business';
+
+    // Someone who checks reports and keeps the app safe.
     case Moderator = 'moderator';
+
+    // Someone who runs the app and can give people roles.
     case Admin = 'admin';
 
     /**
@@ -20,6 +27,7 @@ enum Role: string
      */
     public static function selfRegisterable(): array
     {
+        // Only these two show on the sign-up form.
         return [self::Individual, self::FoodBusiness];
     }
 
@@ -28,6 +36,7 @@ enum Role: string
      */
     public function label(): string
     {
+        // Turn each role into a friendly name for the screen.
         return match ($this) {
             self::Individual => 'Individual',
             self::FoodBusiness => 'Food business',

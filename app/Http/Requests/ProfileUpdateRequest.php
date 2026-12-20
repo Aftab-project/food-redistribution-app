@@ -7,6 +7,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+// This file checks the profile form before anything is saved. It came with Laravel Breeze.
 class ProfileUpdateRequest extends FormRequest
 {
     /**
@@ -17,7 +18,10 @@ class ProfileUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
+            // A name is needed, and it can't be too long.
             'name' => ['required', 'string', 'max:255'],
+            // A real email address in lower case.
+            // Nobody else can be using it, but it's fine if it's their own.
             'email' => [
                 'required',
                 'string',

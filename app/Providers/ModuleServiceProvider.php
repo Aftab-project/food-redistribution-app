@@ -17,14 +17,18 @@ use Illuminate\Support\Str;
  */
 class ModuleServiceProvider extends ServiceProvider
 {
+    // This runs when the app starts.
     public function boot(): void
     {
+        // Find the app/Modules folder.
         $modulesPath = app_path('Modules');
 
+        // If there isn't one, there's nothing to load.
         if (! is_dir($modulesPath)) {
             return;
         }
 
+        // Load each module folder inside it, one by one.
         foreach (glob($modulesPath.'/*', GLOB_ONLYDIR) as $modulePath) {
             $this->loadModule($modulePath);
         }
@@ -38,16 +42,20 @@ class ModuleServiceProvider extends ServiceProvider
         // The folder name, in lower case, is the view namespace.
         $name = Str::lower(basename($modulePath));
 
+        // If the module has a routes file, load its web addresses.
+        // (Skipped if Laravel has already saved all routes in a cache.)
         $routes = $modulePath.'/routes/web.php';
         if (is_file($routes) && ! $this->app->routesAreCached()) {
             Route::middleware('web')->group($routes);
         }
 
+        // If the module has views, load them under the module's name.
         $views = $modulePath.'/resources/views';
         if (is_dir($views)) {
             $this->loadViewsFrom($views, $name);
         }
 
+        // If the module has migrations, include them when I run "php artisan migrate".
         $migrations = $modulePath.'/database/migrations';
         if (is_dir($migrations)) {
             $this->loadMigrationsFrom($migrations);
@@ -57,8 +65,10 @@ class ModuleServiceProvider extends ServiceProvider
         // app/Modules/Reservations/Console/Commands/Foo.php is App\Modules\Reservations\Console\Commands\Foo.
         $commands = $modulePath.'/Console/Commands';
         if (is_dir($commands) && $this->app->runningInConsole()) {
+            // Work out the start of the class name for this module's commands.
             $namespace = 'App\\Modules\\'.basename($modulePath).'\\Console\\Commands\\';
 
+            // Register each command file so I can run it in the terminal.
             foreach (glob($commands.'/*.php') as $file) {
                 $this->commands([$namespace.basename($file, '.php')]);
             }

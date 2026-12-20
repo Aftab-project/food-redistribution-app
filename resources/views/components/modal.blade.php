@@ -1,9 +1,12 @@
+{{-- A pop-up box that sits over the page, like "Are you sure?". It came with Laravel Breeze.
+     It can be opened and closed from anywhere on the page using its name. --}}
 @props([
     'name',
     'show' => false,
     'maxWidth' => '2xl'
 ])
 
+{{-- Turn the chosen size into a Tailwind width --}}
 @php
 $maxWidth = [
     'sm' => 'sm:max-w-sm',
@@ -14,6 +17,9 @@ $maxWidth = [
 ][$maxWidth];
 @endphp
 
+{{-- The pop-up. Alpine handles opening and closing it.
+     It also keeps the Tab key inside the pop-up, and Escape closes it,
+     so it works properly with a keyboard. --}}
 <div
     x-data="{
         show: @js($show),
@@ -49,6 +55,7 @@ $maxWidth = [
     class="fixed inset-0 overflow-y-auto px-4 py-6 sm:px-0 z-50"
     style="display: {{ $show ? 'block' : 'none' }};"
 >
+    {{-- The grey background behind the pop-up. Clicking it closes the pop-up. --}}
     <div
         x-show="show"
         class="fixed inset-0 transform transition-all"
@@ -60,6 +67,7 @@ $maxWidth = [
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
     >
+        {{-- The white box with the content --}}
         <div class="absolute inset-0 bg-gray-500 opacity-75"></div>
     </div>
 

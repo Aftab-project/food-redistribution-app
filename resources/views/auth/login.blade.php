@@ -1,8 +1,11 @@
+{{-- The login page. It came with Laravel Breeze. --}}
 <x-guest-layout>
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
+    {{-- The form. It sends the email and password to be checked. --}}
     <form method="POST" action="{{ route('login') }}">
+        {{-- A hidden security token that stops other websites sending this form --}}
         @csrf
 
         <!-- Email Address -->
@@ -32,6 +35,7 @@
             </label>
         </div>
 
+        {{-- The "forgot your password" link (if that page exists) and the Log in button --}}
         <div class="flex items-center justify-end mt-4">
             @if (Route::has('password.request'))
                 <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">

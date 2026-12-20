@@ -7,6 +7,7 @@ use App\Modules\Accounts\Policies\UserPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
+// This file sets things up when the app starts.
 class AppServiceProvider extends ServiceProvider
 {
     /**

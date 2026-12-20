@@ -16,6 +16,8 @@ function addExperimentListing(float $lat, float $lng): int
     ]);
 }
 
+// With listings at 500 m, 900 m, 1.5 km and 5 km, a 1 km search finds only the first two,
+// nearest first.
 it('returns only listings inside the radius, nearest first', function () {
     // Search point: central London. 0.009 degrees of latitude is about 1 km.
     $near = addExperimentListing(51.5074 + 0.0045, -0.1278); // about 500 m away
@@ -32,6 +34,7 @@ it('returns only listings inside the radius, nearest first', function () {
     }
 });
 
+// The seeder makes exactly the number asked for, and none fall outside the London box.
 it('seeds the set number of listings inside Greater London', function () {
     config(['experiment.listings' => 200]);
 
@@ -46,6 +49,7 @@ it('seeds the set number of listings inside Greater London', function () {
         ->and($outside)->toBe(0);
 });
 
+// The command prints the median and p95 times.
 it('prints the median and p95 times', function () {
     addExperimentListing(51.5074, -0.1278);
 
@@ -55,6 +59,7 @@ it('prints the median and p95 times', function () {
         ->assertSuccessful();
 });
 
+// The location column has a GiST index.
 it('has a GiST index on the location', function () {
     $index = DB::selectOne("SELECT indexdef FROM pg_indexes WHERE indexname = 'experiment_listings_location_gist'");
 

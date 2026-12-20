@@ -1,5 +1,8 @@
+{{-- A drop-down menu that opens when you click it. It came with Laravel Breeze.
+     I can choose which side it lines up with and how wide it is. --}}
 @props(['align' => 'right', 'width' => '48', 'contentClasses' => 'py-1 bg-white'])
 
+{{-- Turn the chosen side and width into Tailwind styles --}}
 @php
 $alignmentClasses = match ($align) {
     'left' => 'ltr:origin-top-left rtl:origin-top-right start-0',
@@ -13,11 +16,15 @@ $width = match ($width) {
 };
 @endphp
 
+{{-- Alpine keeps track of whether the menu is open.
+     Clicking outside the menu closes it. --}}
 <div class="relative" x-data="{ open: false }" @click.outside="open = false" @close.stop="open = false">
+    {{-- The button that opens and closes the menu --}}
     <div @click="open = ! open">
         {{ $trigger }}
     </div>
 
+    {{-- The menu itself. It only shows when open, and fades in and out. --}}
     <div x-show="open"
             x-transition:enter="transition ease-out duration-200"
             x-transition:enter-start="opacity-0 scale-95"

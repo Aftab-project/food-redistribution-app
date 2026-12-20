@@ -1,5 +1,7 @@
 <?php
 
+// Settings for reservations (issue #3).
+// The claim method can be changed with CLAIM_STRATEGY in the .env file.
 return [
 
     // How a claim takes a portion from a listing:
