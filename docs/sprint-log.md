@@ -7,7 +7,7 @@
 | Sprint | Dates | Goal | Status |
 | --- | --- | --- | --- |
 | Sprint 0 | Dec 2026 | Setup and technical experiments | In progress |
-| Sprint 1 | Jan 2027 | Accounts and listings | Not started |
+| Sprint 1 | Jan 2027 | Accounts and listings | In progress |
 | Sprint 2 | Jan 2027 | Listings, search and map | Not started |
 | Sprint 3 | Feb 2027 | Reservations and scheduler | Not started |
 | Sprint 4 | Feb 2027 | Notifications and request board | Not started |
@@ -34,7 +34,6 @@
 - #2 PostGIS radius search experiment: benchmarked ST_DWithin at 10,000 and 50,000 listings with and without a GiST index (results in docs/experiments/radius-results.md).
 - #3 Claim strategies experiment: built naive, row lock and atomic claim strategies with a local-only endpoint and k6 script; Pest shows lock and atomic never oversell (naive gave 18 reservations for 10 portions in one test run).
 - #3 Claim experiment results: ran k6 at 10, 50 and 100 claims on 10 portions, 3 runs each; naive oversold every run at 50 and 100 (up to 24 reservations) and lost updates at 10, while lock and atomic were always correct with similar latency (results in docs/experiments/claim-results.md).
-- #4 Accounts, roles and data rights: registration as individual or food business with a required 18+ tick box (time saved), admin-only role changes plus an accounts:create-admin command, food business profile with a canPostListings() check, "Download my data" JSON export and password-confirmed account deletion, all behind policies and form requests (Pest tests pass).
 
 ### What went well
 
@@ -52,4 +51,35 @@
 ### Supervisor feedback
 
 <!-- Notes from the fortnightly meeting, so I can show how feedback changed the project. -->
+- 
+
+---
+
+## Sprint 1
+
+**Dates:** 
+**Sprint goal:** Accounts and listings
+
+### What I planned
+
+- 
+
+### What I finished
+
+- #4 Accounts, roles and data rights: registration as individual or food business with a required 18+ tick box (time saved), admin-only role changes plus an accounts:create-admin command, food business profile with a canPostListings() check, "Download my data" JSON export and password-confirmed account deletion, all behind policies and form requests (Pest tests pass).
+
+### What went well
+
+- 
+
+### What didn't go well
+
+- 
+
+### What I'll change next sprint
+
+- 
+
+### Supervisor feedback
+
 - 
