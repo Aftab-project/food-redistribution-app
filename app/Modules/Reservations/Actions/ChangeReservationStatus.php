@@ -12,6 +12,7 @@ use App\Modules\Reservations\Notifications\ReservationCancelled;
 use App\Modules\Reservations\Notifications\ReservationConfirmed;
 use App\Modules\Reservations\Notifications\ReservationExpired;
 use App\Modules\Reservations\Notifications\ReservationNoShow;
+use App\Modules\Reservations\Notifications\ReservationUseByExpired;
 use Illuminate\Support\Facades\DB;
 
 // Issue #8: moves a reservation to a new state (confirm, collect, cancel, and later
@@ -96,11 +97,16 @@ class ChangeReservationStatus
         }
 
         // A Pending reservation expired on a listing that's still active, so the donor
-        // didn't confirm in time: tell the recipient. When a listing is taken down for its
-        // use-by date it's already withdrawn, so $returnedOnExpiry is false and the donor
-        // gets ListingTakenDown from ExpireUseByListings instead.
+        // didn't confirm in time: tell the recipient.
         if ($to === ReservationStatus::Expired && $from === ReservationStatus::Pending && $returnedOnExpiry) {
             $recipient->notify(new ReservationExpired($reservation));
+        }
+
+        // When a listing is taken down for its use-by date it's already withdrawn, so
+        // $returnedOnExpiry is false: tell the recipient why their reservation expired.
+        // (The donor gets ListingTakenDown from ExpireUseByListings.)
+        if ($to === ReservationStatus::Expired && ! $returnedOnExpiry) {
+            $recipient->notify(new ReservationUseByExpired($reservation));
         }
     }
 }

@@ -13,6 +13,7 @@ use App\Modules\Reservations\Notifications\ReservationConfirmed;
 use App\Modules\Reservations\Notifications\ReservationExpired;
 use App\Modules\Reservations\Notifications\ReservationMade;
 use App\Modules\Reservations\Notifications\ReservationNoShow;
+use App\Modules\Reservations\Notifications\ReservationUseByExpired;
 use Illuminate\Notifications\ChannelManager;
 use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Facades\Notification;
@@ -158,9 +159,22 @@ it('tells the donor once when a listing is taken down for its use-by date, even 
     runNotifyJob(new ExpireUseByListings);
 
     Notification::assertSentToTimes($this->donor, ListingTakenDown::class, 1);
-    // The recipient isn't told "the donor didn't confirm", because that's not what happened.
-    Notification::assertNothingSentTo($this->recipient);
-    Notification::assertCount(1);
+    Notification::assertNotSentTo($this->donor, ReservationUseByExpired::class);
+    Notification::assertCount(3);
+});
+
+it('tells the recipient once per reservation when the listing is taken down for its use-by date', function () {
+    notifiedReservation(ReservationStatus::Pending);
+    notifiedReservation(ReservationStatus::Confirmed);
+
+    // The day after the use-by date, with the job run twice.
+    $this->travelTo(today()->addDays(4)->setTime(9, 0));
+    runNotifyJob(new ExpireUseByListings);
+    runNotifyJob(new ExpireUseByListings);
+
+    Notification::assertSentToTimes($this->recipient, ReservationUseByExpired::class, 2);
+    // They aren't told "the donor didn't confirm", because that's not what happened.
+    Notification::assertNotSentTo($this->recipient, ReservationExpired::class);
 });
 
 it('only uses in-app notifications, never email', function () {

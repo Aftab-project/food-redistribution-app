@@ -73,7 +73,7 @@ Feature modules go in app/Modules: Accounts, Listings, Matching, Reservations, R
 - Write Pest tests for each rule and run them before saying something is done.
 - Don't make up features, data or results. If something isn't clear, ask me.
 - Use British English and plain language in anything users will see.
-- Keep my existing comments when editing code.
+- Keep my existing comments when editing code, unless they've become wrong. Then fix or remove them.
 - Keep code and comments simple and easy to follow, so I can explain every part in my report and viva.
 
 - Keep replies short. No long explanations unless I ask for them.
