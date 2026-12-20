@@ -6,10 +6,12 @@ namespace App\Models;
 use App\Modules\Accounts\Enums\Role;
 use App\Modules\Accounts\Models\AllergyProfile;
 use App\Modules\Accounts\Models\BusinessProfile;
+use App\Modules\Listings\Models\Listing;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -56,6 +58,12 @@ class User extends Authenticatable
     public function allergyProfile(): HasOne
     {
         return $this->hasOne(AllergyProfile::class);
+    }
+
+    // Issue #6: the food listings this person has posted.
+    public function listings(): HasMany
+    {
+        return $this->hasMany(Listing::class);
     }
 
     // Is this person an admin? Yes or no.

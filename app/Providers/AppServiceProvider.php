@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Modules\Accounts\Policies\UserPolicy;
+use App\Modules\Listings\Models\Listing;
+use App\Modules\Listings\Policies\ListingPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -25,5 +27,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // The User model lives in app/Models, so its module policy is registered here.
         Gate::policy(User::class, UserPolicy::class);
+
+        // Issue #6: the permission rules for listings.
+        Gate::policy(Listing::class, ListingPolicy::class);
     }
 }

@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 /*
@@ -50,4 +51,38 @@ expect()->extend('toBeOne', function () {
 function something()
 {
     // ..
+}
+
+// Issue #6: a filled-in "List food" form that passes every rule.
+// A test can change any part, e.g. listingFormData(['portions' => 0]).
+function listingFormData(array $overrides = []): array
+{
+    return array_merge([
+        'title' => 'Tins of chickpeas',
+        'description' => 'Four unopened tins.',
+        'portions' => 4,
+        'date_type' => 'use_by',
+        'food_date' => today()->addDays(3)->toDateString(),
+        'allergen_status' => 'none',
+        'dietary_tags' => ['vegan'],
+        'pickup_starts_at' => today()->addDay()->setTime(10, 0)->format('Y-m-d H:i'),
+        'pickup_ends_at' => today()->addDay()->setTime(12, 0)->format('Y-m-d H:i'),
+        'postcode' => 'sw1a 1aa',
+        'pickup_address' => '10 Secret Street, London',
+        'sealed_declaration' => '1',
+    ], $overrides);
+}
+
+// Issue #6: pretend to be postcodes.io, so tests never use the real internet.
+// SW1A 1AA is a real postcode; anything else gets "not found".
+function fakePostcodesIo(): void
+{
+    Http::preventStrayRequests();
+    Http::fake([
+        'api.postcodes.io/postcodes/SW1A1AA' => Http::response([
+            'status' => 200,
+            'result' => ['postcode' => 'SW1A 1AA', 'latitude' => 51.501009, 'longitude' => -0.141588],
+        ]),
+        'api.postcodes.io/*' => Http::response(['status' => 404, 'error' => 'Invalid postcode'], 404),
+    ]);
 }

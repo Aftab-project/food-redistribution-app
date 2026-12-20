@@ -54,6 +54,27 @@ class ExportUserData
                 'allergens' => $allergies->allergens,
                 'consented_at' => $allergies->consented_at->toIso8601String(),
             ] : null,
+
+            // Issue #6: every listing they've posted, including the private pickup address,
+            // because it's their own data.
+            'listings' => $user->listings()->oldest()->get()->map(fn ($listing) => [
+                'id' => $listing->id,
+                'title' => $listing->title,
+                'description' => $listing->description,
+                'portions' => $listing->portions,
+                'date_type' => $listing->date_type->value,
+                'food_date' => $listing->food_date->toDateString(),
+                'allergen_status' => $listing->allergen_status->value,
+                'allergens' => $listing->allergens,
+                'dietary_tags' => $listing->dietary_tags,
+                'pickup_starts_at' => $listing->pickup_starts_at->toIso8601String(),
+                'pickup_ends_at' => $listing->pickup_ends_at->toIso8601String(),
+                'postcode' => $listing->postcode,
+                'pickup_address' => $listing->pickup_address,
+                'sealed_declared_at' => $listing->sealed_declared_at?->toIso8601String(),
+                'status' => $listing->status->value,
+                'created_at' => $listing->created_at?->toIso8601String(),
+            ])->all(),
         ];
     }
 }

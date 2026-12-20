@@ -11,7 +11,7 @@ class DeleteAccount
 {
     /**
      * Delete the user and their personal data.
-     * The business profile and allergy profile are removed by the database (cascade on delete).
+     * The business profile, allergy profile and listings are removed by the database (cascade on delete).
      */
     // $user is the person deleting their account.
     public function handle(User $user): void

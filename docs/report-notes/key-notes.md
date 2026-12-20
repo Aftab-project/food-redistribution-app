@@ -130,3 +130,35 @@ Keep allergy data in its own table, saved only with consent, and delete it on wi
 
 - app/Modules/Accounts (AllergyProfile, SaveAllergyProfile, WithdrawAllergyConsent) and app/Modules/Accounts/Tests/AllergyProfileTest.php
 - Commit "Allergy profile with consent #5"
+
+---
+
+## 2026-12-20, #6: Listings with safety data
+
+**What was found**
+
+- Donors can list food with a title, description, portions, date type (use-by or best-before), date, allergens, dietary tags (halal, kosher, vegetarian, vegan), pickup window, postcode and a private pickup address.
+- Allergens are one required choice: "contains" (then at least one of the 14 UK groups must be ticked), "none of the 14" or "unknown". Ticking allergens with "none" or "unknown" is rejected. "Unknown" shows a red warning on the listing page and on My listings.
+- A use-by date in the past is rejected (today is allowed). A past best-before date is allowed and shows a notice. Other users can't open a listing that is past its use-by date or withdrawn.
+- Individuals must tick a declaration that the food is sealed packaged food or whole raw produce; the time is saved. Food businesses can only post when canPostListings() is true (registration number added). Moderators and admins can't post.
+- The postcode is looked up on postcodes.io and saved as a geography point (SRID 4326) with a GiST index. Each postcode is cached in postcode_locations, so it's only looked up once. An invalid postcode or postcodes.io being down gives a friendly error and saves nothing.
+- The exact address is only shown to the donor (ListingPolicy::viewAddress) and is hidden from JSON. Only the donor can edit or withdraw. Posting is limited to 10 listings an hour per user.
+- Listings are included in "Download my data" and deleted with the account.
+
+**What it shows**
+
+The food safety rules (use-by, allergens, declaration, business registration) are enforced on the server in one form request and one policy, not just in the form, so they can't be skipped.
+
+**What to say in the report**
+
+Safety data is required on every listing and checked on the server. Limitations: the declaration and the registration number are self-declared and not checked. Listings past their use-by date are hidden from others on the detail page, but the scheduler that expires them comes later. The address is only shown to donors until confirmed reservations (#8). Postcode lookup depends on postcodes.io being up; cached postcodes still work when it's down. The pickup window is not checked against the use-by date or the current time, because the issue didn't ask for it.
+
+**Conclusion**
+
+Keep the allergen choice as one required option (contains, none or unknown) and keep the pickup address behind its own policy check.
+
+**Evidence**
+
+- app/Modules/Listings and its tests in app/Modules/Listings/Tests
+- app/Support/Postcodes/PostcodeLookup.php
+- Commit "Listings with safety data #6"

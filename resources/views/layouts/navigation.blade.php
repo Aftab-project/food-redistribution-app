@@ -17,6 +17,11 @@
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
+
+                    {{-- Issue #6: the "My listings" page. --}}
+                    <x-nav-link :href="route('listings.mine')" :active="request()->routeIs('listings.*')">
+                        {{ __('My listings') }}
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -91,6 +96,11 @@
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
+            </x-responsive-nav-link>
+
+            {{-- Issue #6: the same "My listings" link for the phone menu. --}}
+            <x-responsive-nav-link :href="route('listings.mine')" :active="request()->routeIs('listings.*')">
+                {{ __('My listings') }}
             </x-responsive-nav-link>
         </div>
 

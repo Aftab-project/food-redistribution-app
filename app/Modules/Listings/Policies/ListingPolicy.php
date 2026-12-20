@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Modules\Listings\Policies;
+
+use App\Models\User;
+use App\Modules\Listings\Models\Listing;
+
+// Issue #6: who can do what with a listing.
+// $user is the logged-in person, $listing is the listing they're acting on.
+class ListingPolicy
+{
+    // Can this person post a new listing?
+    // canPostListings() is on the User model: individuals can, food businesses only
+    // once they've added their registration number, moderators and admins can't.
+    public function create(User $user): bool
+    {
+        return $user->canPostListings();
+    }
+
+    // Can this person open the listing's page?
+    public function view(User $user, Listing $listing): bool
+    {
+        // The donor can always see their own listing.
+        if ($listing->isOwnedBy($user)) {
+            return true;
+        }
+
+        // Anyone else only if it's still up and not past its use-by date.
+        return $listing->isActive() && ! $listing->isPastUseBy();
+    }
+
+    // Can this person edit the listing? Only the donor, and only while it's still up.
+    public function update(User $user, Listing $listing): bool
+    {
+        return $listing->isOwnedBy($user) && $listing->isActive();
+    }
+
+    // Can this person withdraw (take down) the listing? Same rule as editing.
+    public function withdraw(User $user, Listing $listing): bool
+    {
+        return $listing->isOwnedBy($user) && $listing->isActive();
+    }
+
+    // Can this person see the exact pickup address?
+    // For now only the donor. Recipients get it after a confirmed reservation (#8).
+    public function viewAddress(User $user, Listing $listing): bool
+    {
+        return $listing->isOwnedBy($user);
+    }
+}
