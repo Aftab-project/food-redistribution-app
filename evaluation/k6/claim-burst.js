@@ -1,7 +1,7 @@
 // Experiment (issue #3): 100 users claim the same listing at the same time.
 //
 // Run with:
-//   k6 run -e BASE_URL=http://food-distribution.test -e LISTING=1 evaluation/k6/claim-burst.js
+//   k6 run -e BASE_URL=http://food-distribution.test -e LISTING=1 -e VUS=100 evaluation/k6/claim-burst.js
 
 import http from 'k6/http';
 import { check } from 'k6';
@@ -16,9 +16,9 @@ const refused = new Counter('claims_refused');
 export const options = {
     scenarios: {
         burst: {
-            // 100 virtual users, one claim each, all starting together.
+            // VUS virtual users (default 100), one claim each, all starting together.
             executor: 'per-vu-iterations',
-            vus: 100,
+            vus: Number(__ENV.VUS || 100), // set with -e VUS=10
             iterations: 1,
         },
     },
