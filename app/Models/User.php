@@ -60,6 +60,19 @@ class User extends Authenticatable
         return $this->hasOne(AllergyProfile::class);
     }
 
+    // Issue #7: the allergens in this person's allergy profile, but only if they agreed to it.
+    // No profile, or no consent, gives an empty list. Search uses this to hide unsafe food.
+    public function consentedAllergens(): array
+    {
+        $profile = $this->allergyProfile;
+
+        if (! $profile || ! $profile->consented_at) {
+            return [];
+        }
+
+        return $profile->allergens;
+    }
+
     // Issue #6: the food listings this person has posted.
     public function listings(): HasMany
     {

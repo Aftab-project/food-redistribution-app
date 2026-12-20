@@ -18,6 +18,11 @@
                         {{ __('Dashboard') }}
                     </x-nav-link>
 
+                    {{-- Issue #7: the "Find food" search page. --}}
+                    <x-nav-link :href="route('search.index')" :active="request()->routeIs('search.*')">
+                        {{ __('Find food') }}
+                    </x-nav-link>
+
                     {{-- Issue #6: the "My listings" page. --}}
                     <x-nav-link :href="route('listings.mine')" :active="request()->routeIs('listings.*')">
                         {{ __('My listings') }}
@@ -96,6 +101,11 @@
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
+            </x-responsive-nav-link>
+
+            {{-- Issue #7: the same "Find food" link for the phone menu. --}}
+            <x-responsive-nav-link :href="route('search.index')" :active="request()->routeIs('search.*')">
+                {{ __('Find food') }}
             </x-responsive-nav-link>
 
             {{-- Issue #6: the same "My listings" link for the phone menu. --}}

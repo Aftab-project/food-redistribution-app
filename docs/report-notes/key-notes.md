@@ -162,3 +162,33 @@ Keep the allergen choice as one required option (contains, none or unknown) and 
 - app/Modules/Listings and its tests in app/Modules/Listings/Tests
 - app/Support/Postcodes/PostcodeLookup.php
 - Commit "Listings with safety data #6"
+
+---
+
+## 2026-12-20, #7: Search, ranking and map
+
+**What was found**
+
+- The Find food page searches from a postcode (postcodes.io, cached) or the browser location, within 1, 2, 5 or 10 km. Search needs a login and is limited to 60 searches a minute.
+- Step 1 uses ST_DWithin on the location column. EXPLAIN (with sequential scans turned off on the tiny test table) shows it uses listings_location_gist.
+- Step 2 hides withdrawn listings and use-by food past its date (the use-by day itself still shows; past best-before shows with a notice). It hides listings with any allergen ticked on the page or in a consented allergy profile, and hides "unknown" allergens whenever an allergen filter is on (without a filter they show with the warning). Every ticked diet must be on the listing; vegan food also counts as vegetarian.
+- Step 3 ranks in SQL by score = 0.5 x (distance / radius) + 0.5 x (hours left / most hours left in the results); lower comes first, ties go to the closer one. Hours left run to the end of the food date. The weights and a distance-only mode (for RQ2) are in config/matching.php. At most 50 results are shown.
+- Results show as a list and on a Leaflet map with OpenStreetMap tiles and credit. The database only sends coordinates rounded to 2 decimal places, drawn as 750 m circles; the exact point and address are never selected. Map dots can be reached with Tab and the map moves with the arrow keys.
+
+**What it shows**
+
+Filtering happens in the database before ranking, so unsafe food never reaches the page, and a test with known data confirms the weighted and distance-only orders differ as expected.
+
+**What to say in the report**
+
+The ranking mixes two normalised parts with config weights, so RQ2 can compare it with distance-only ranking by changing one setting. Limitations: the 0.5/0.5 weights aren't tuned yet; the 0.5 s p95 target with 50,000 listings still needs the k6 load test; the distance is shown rounded to 0.1 km, so repeated searches from different points could narrow down a location a little (the full postcode is already public); map tiles come from the OpenStreetMap tile server, which is fine for a laptop demo but not heavy use; the vegan-counts-as-vegetarian rule is my choice.
+
+**Conclusion**
+
+Keep filtering in SQL, rank with config weights, and only ever send rounded positions to the map.
+
+**Evidence**
+
+- app/Modules/Matching (SearchListings, SearchController, SearchRequest, search view), config/matching.php, resources/js/search-map.js
+- app/Modules/Matching/Tests/SearchTest.php
+- Commit "Search, ranking and map #7"

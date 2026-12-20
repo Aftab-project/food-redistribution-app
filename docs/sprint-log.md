@@ -99,6 +99,7 @@
 ### What I finished
 
 - #6 Listings with safety data: donors list food with date type, the 14 allergens (or "none"/"unknown" with a warning), dietary tags, pickup window, postcode (looked up on postcodes.io, saved as a PostGIS point with a GiST index and cached) and a private address; use-by dates can't be past, best-before past shows a notice, individuals tick the sealed/raw declaration, businesses need canPostListings(); My listings with edit and withdraw, owner-only, 10 posts an hour (Pest tests pass).
+- #7 Search, ranking and map: Find food page searches by postcode or browser location within 1, 2, 5 or 10 km (ST_DWithin on the GiST index), hides withdrawn and past use-by food, allergens ticked or in a consented profile (unknown hidden when filtering) and wrong diets, ranks by weighted distance and time until expiry (weights in config/matching.php, distance-only mode for RQ2), and shows a list plus a Leaflet/OpenStreetMap map of approximate areas only (Pest tests pass).
 
 ### What went well
 

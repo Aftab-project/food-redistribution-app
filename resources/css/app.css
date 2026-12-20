@@ -1,3 +1,16 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Issue #7: the dot in the middle of each approximate area on the search map. */
+.search-map-dot {
+    background: #4338ca;
+    border: 2px solid #ffffff;
+    border-radius: 9999px;
+}
+
+/* A clear outline when the dot is reached with the Tab key, so keyboard users can see it. */
+.search-map-dot:focus {
+    outline: 3px solid #b45309;
+    outline-offset: 2px;
+}
