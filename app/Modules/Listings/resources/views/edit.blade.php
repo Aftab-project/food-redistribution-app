@@ -1,7 +1,7 @@
 {{-- Issue #6: the "Edit listing" page. Only the donor can open it. --}}
 <x-app-layout>
     {{-- The page heading --}}
-    <x-slot name="header">{{ __('Edit listing') }}</x-slot>
+    <x-slot name="header" icon="pencil">{{ __('Edit listing') }}</x-slot>
 
     <x-card class="max-w-2xl">
         {{-- The same form, filled in with this listing's details --}}

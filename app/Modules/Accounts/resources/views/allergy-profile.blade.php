@@ -2,7 +2,7 @@
      or withdraw consent to delete what they saved. --}}
 <x-app-layout>
     {{-- The page heading --}}
-    <x-slot name="header">{{ __('Allergy profile') }}</x-slot>
+    <x-slot name="header" icon="shield-check">{{ __('Allergy profile') }}</x-slot>
 
     <div class="max-w-2xl space-y-6">
         {{-- Messages after saving or withdrawing.

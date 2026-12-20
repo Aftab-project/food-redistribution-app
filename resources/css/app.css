@@ -23,3 +23,9 @@
     outline: 3px solid #b45309;
     outline-offset: 2px;
 }
+
+/* On dark green areas (like the band near the bottom of the home page) the amber outline is
+   hard to see, so the focus outline is white there instead. */
+.on-dark :focus-visible {
+    outline-color: #ffffff;
+}

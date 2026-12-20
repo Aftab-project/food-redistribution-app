@@ -5,12 +5,28 @@
      showStatus: true on "My listings", so donors can see if a listing is withdrawn. --}}
 @props(['listing', 'showDistance' => false, 'showStatus' => false])
 
-<x-card {{ $attributes->merge(['class' => 'space-y-4']) }}>
-    {{-- The title links to the listing's own page --}}
-    <div class="flex flex-wrap items-start justify-between gap-2">
-        <h3 class="text-xl font-extrabold text-gray-900">
-            <a href="{{ route('listings.show', $listing) }}" class="text-brand-900 underline decoration-2 underline-offset-4 hover:text-brand-700">{{ $listing->title }}</a>
-        </h3>
+@php
+    // The coloured strip along the top of the card: red if the allergens are unknown,
+    // yellow if it's past its best-before date, otherwise green. The warning or notice
+    // inside the card always says the same thing in words, so the colour isn't the only signal.
+    $strip = match (true) {
+        $listing->hasUnknownAllergens() => 'border-red-600',
+        $listing->isPastBestBefore() => 'border-yellow-400',
+        default => 'border-brand-600',
+    };
+@endphp
+
+<x-card {{ $attributes->merge(['class' => 'space-y-4 border-t-8 transition hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none '.$strip]) }}>
+    {{-- A basket icon, then the title, which links to the listing's own page --}}
+    <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="flex items-start gap-3">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-800 ring-1 ring-brand-200">
+                <x-icon name="basket" class="h-5 w-5" />
+            </span>
+            <h3 class="pt-1.5 text-xl font-extrabold text-gray-900">
+                <a href="{{ route('listings.show', $listing) }}" class="text-brand-900 underline decoration-2 underline-offset-4 hover:text-brand-700">{{ $listing->title }}</a>
+            </h3>
+        </div>
 
         @if ($showStatus)
             <x-badge type="status" :value="$listing->status->value">{{ $listing->status->label() }}</x-badge>
@@ -36,7 +52,7 @@
 
     {{-- Allergens and diets. Each row starts with words like "Allergens:", so the badges
          don't rely on colour. Unknown allergens already have the red warning above. --}}
-    <dl class="space-y-2 text-base">
+    <dl class="space-y-3 border-t border-gray-100 pt-4 text-base">
         <div class="flex flex-wrap items-center gap-2">
             <dt class="font-bold text-gray-800">{{ __('Allergens') }}:</dt>
             <dd class="flex flex-wrap gap-2">

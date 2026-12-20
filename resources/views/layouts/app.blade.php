@@ -13,15 +13,27 @@
         @include('layouts.navigation')
 
         <!-- Page Content -->
-        <main id="main" class="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
-            {{-- The page heading. Each page gives the words, and this makes it the page's one h1. --}}
+        <main id="main">
+            {{-- The page heading, in a light green band. Each page gives the words, and this makes
+                 it the page's one h1. A page can add a small icon with <x-slot name="header" icon="search">. --}}
             @isset($header)
-                <h1 class="mb-6 text-3xl font-extrabold leading-tight text-gray-900">
-                    {{ $header }}
-                </h1>
+                <div class="border-b border-brand-100 bg-gradient-to-r from-brand-50 via-brand-50 to-cream">
+                    <div class="mx-auto flex max-w-5xl items-center gap-4 px-4 py-6 sm:px-6 sm:py-8">
+                        @if ($header->attributes->has('icon'))
+                            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-brand-800 shadow-sm ring-1 ring-brand-200">
+                                <x-icon :name="$header->attributes->get('icon')" />
+                            </span>
+                        @endif
+                        <h1 class="text-3xl font-extrabold leading-tight text-gray-900">
+                            {{ $header }}
+                        </h1>
+                    </div>
+                </div>
             @endisset
 
-            {{ $slot }}
+            <div class="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-10">
+                {{ $slot }}
+            </div>
         </main>
     </body>
 </html>

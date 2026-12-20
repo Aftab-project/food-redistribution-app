@@ -1,7 +1,7 @@
 {{-- Issue #4: the admin's "Manage users" page. It lists every user and lets an admin change their role. --}}
 <x-app-layout>
     {{-- The page heading --}}
-    <x-slot name="header">{{ __('Manage users') }}</x-slot>
+    <x-slot name="header" icon="users">{{ __('Manage users') }}</x-slot>
 
     <div class="space-y-4">
         {{-- A message after a role is changed.

@@ -1,7 +1,7 @@
 {{-- Issue #6: the "My listings" page. It only shows the logged-in person's own listings. --}}
 <x-app-layout>
     {{-- The page heading --}}
-    <x-slot name="header">{{ __('My listings') }}</x-slot>
+    <x-slot name="header" icon="package">{{ __('My listings') }}</x-slot>
 
     <div class="space-y-8">
         {{-- Message after withdrawing a listing --}}

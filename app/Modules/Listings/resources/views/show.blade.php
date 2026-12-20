@@ -2,7 +2,7 @@
      The exact address only shows to the donor, and to a recipient once their reservation is confirmed. --}}
 <x-app-layout>
     {{-- The page heading is the listing's title --}}
-    <x-slot name="header">{{ $listing->title }}</x-slot>
+    <x-slot name="header" icon="basket">{{ $listing->title }}</x-slot>
 
     <div class="max-w-2xl space-y-6">
         {{-- Message after saving --}}

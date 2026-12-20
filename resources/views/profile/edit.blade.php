@@ -2,7 +2,7 @@
      and "Download my data" boxes for issue #4. --}}
 <x-app-layout>
     {{-- The page heading --}}
-    <x-slot name="header">{{ __('Profile') }}</x-slot>
+    <x-slot name="header" icon="user">{{ __('Profile') }}</x-slot>
 
     <div class="max-w-2xl space-y-6">
         {{-- Name and email --}}

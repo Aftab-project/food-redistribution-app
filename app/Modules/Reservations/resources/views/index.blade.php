@@ -2,7 +2,7 @@
      The pickup address only shows once the donor has confirmed (ListingPolicy::viewAddress). --}}
 <x-app-layout>
     {{-- The page heading --}}
-    <x-slot name="header">{{ __('My reservations') }}</x-slot>
+    <x-slot name="header" icon="calendar-check">{{ __('My reservations') }}</x-slot>
 
     <div class="space-y-4">
         @include('reservations::partials.status-messages')

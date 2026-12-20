@@ -1,7 +1,7 @@
 {{-- Issue #6: the "List food" page. --}}
 <x-app-layout>
     {{-- The page heading --}}
-    <x-slot name="header">{{ __('List food') }}</x-slot>
+    <x-slot name="header" icon="circle-plus">{{ __('List food') }}</x-slot>
 
     <x-card class="max-w-2xl">
         {{-- The form. It's empty here, so I pass no listing. --}}

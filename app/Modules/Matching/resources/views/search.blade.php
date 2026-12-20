@@ -2,7 +2,7 @@
      and on a map. The map only shows an approximate area, never the exact pickup point. --}}
 <x-app-layout>
     {{-- The page heading --}}
-    <x-slot name="header">{{ __('Find food') }}</x-slot>
+    <x-slot name="header" icon="search">{{ __('Find food') }}</x-slot>
 
     <div class="space-y-6">
 

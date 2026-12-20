@@ -1,7 +1,7 @@
 {{-- Issue #4: the "Download my data" page, part of people's data rights. --}}
 <x-app-layout>
     {{-- The page heading --}}
-    <x-slot name="header">{{ __('Download my data') }}</x-slot>
+    <x-slot name="header" icon="download">{{ __('Download my data') }}</x-slot>
 
     <x-card class="max-w-2xl space-y-4">
         {{-- A short explanation of what the download contains --}}

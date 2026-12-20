@@ -2,7 +2,7 @@
      It's a friendly start page with links to the main things people can do. --}}
 <x-app-layout>
     {{-- The page heading --}}
-    <x-slot name="header">{{ __('Hello, :name', ['name' => Auth::user()->name]) }}</x-slot>
+    <x-slot name="header" icon="dashboard">{{ __('Hello, :name', ['name' => Auth::user()->name]) }}</x-slot>
 
     <p class="mb-6 text-lg text-gray-800">{{ __("You're logged in!") }} {{ __('What would you like to do?') }}</p>
 

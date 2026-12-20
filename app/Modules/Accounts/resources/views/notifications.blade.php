@@ -2,7 +2,7 @@
      can open each one, and can mark one or all of them as read. --}}
 <x-app-layout>
     {{-- The page heading --}}
-    <x-slot name="header">{{ __('Notifications') }}</x-slot>
+    <x-slot name="header" icon="bell">{{ __('Notifications') }}</x-slot>
 
     <div class="max-w-3xl space-y-4">
         {{-- A message after marking something as read. role="status" makes screen readers read it out. --}}

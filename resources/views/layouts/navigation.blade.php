@@ -8,9 +8,9 @@
         <div class="flex h-16 justify-between">
             <div class="flex">
                 <!-- Logo -->
-                {{-- The logo and app name (from APP_NAME), linking to the dashboard --}}
+                {{-- The logo and app name (from APP_NAME), linking to the home page --}}
                 <div class="flex shrink-0 items-center">
-                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2 rounded-xl text-lg font-extrabold text-brand-900">
+                    <a href="{{ url('/') }}" class="flex items-center gap-2 rounded-xl text-lg font-extrabold text-brand-900">
                         <x-application-logo class="h-9 w-9" />
                         <span>{{ config('app.name') }}</span>
                     </a>
