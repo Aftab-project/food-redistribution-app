@@ -81,3 +81,5 @@ Feature modules go in app/Modules: Accounts, Listings, Matching, Reservations, R
 - Don't ask questions you can answer from CLAUDE.md or the code. Only ask when a decision is really mine to make.
 - Don't repeat back my prompt or summarise what you're about to do in detail. Just do the task, then give a short summary of what changed.
 - Don't rerun the full test suite after every small edit. Run the related tests, then the full suite once at the end.
+
+-When you finish an issue, close it, move it to Done on the FYP Backlog board, move the next issue to In Progress, and add one line about what was done to the current sprint in docs/sprint-log.md.
