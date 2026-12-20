@@ -44,7 +44,6 @@ class ListingPolicy
     }
 
     // Can this person see the exact pickup address?
-    // For now only the donor. Recipients get it after a confirmed reservation (#8).
     // Issue #8: the donor, or someone whose reservation on this listing is Confirmed.
     public function viewAddress(User $user, Listing $listing): bool
     {

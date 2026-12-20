@@ -206,6 +206,7 @@ Keep filtering in SQL, rank with config weights, and only ever send rounded posi
 - Every change goes through ChangeReservationStatus, which only updates the row if it is still in the state that was checked. So if both sides press Cancel at once, the portions only go back once.
 - ReservationPolicy: nobody can reserve their own, withdrawn, past use-by or fully reserved listings; only the donor confirms and marks Collected; the recipient or donor can cancel before collection. Claims are limited to 10 an hour per person.
 - The exact pickup address is shown to the donor, and to a recipient only while their reservation is Confirmed (ListingPolicy::viewAddress). Search now hides listings with no portions left.
+- Withdrawing a listing cancels its Pending and Confirmed reservations through ChangeReservationStatus, in the same transaction.
 
 **What it shows**
 
@@ -213,7 +214,7 @@ The atomic update from the #3 experiment works on the real table with multi-port
 
 **What to say in the report**
 
-The state machine is a small table of allowed changes in an enum, checked before every change and enforced again in the database update. Limitations: NoShow and Expired are only allowed changes so far, the scheduler that sets them is #9; a Pending reservation that is never confirmed stays Pending until #9 handles it; showing the address only while Confirmed (not after Collected) is my choice; the recipient's name is shown to the donor; withdrawing a listing doesn't cancel its reservations yet; the concurrency test runs on my laptop, not under the k6 load.
+The state machine is a small table of allowed changes in an enum, checked before every change and enforced again in the database update. Limitations: NoShow and Expired are only allowed changes so far, the scheduler that sets them is #9; a Pending reservation that is never confirmed stays Pending until #9 handles it; showing the address only while Confirmed (not after Collected) is my choice; the recipient's name is shown to the donor; the concurrency test runs on my laptop, not under the k6 load.
 
 **Conclusion**
 

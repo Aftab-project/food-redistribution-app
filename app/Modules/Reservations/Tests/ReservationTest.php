@@ -362,3 +362,28 @@ it('does not show other donors\' requests on My listings', function () {
         ->get(route('listings.mine'))
         ->assertDontSee($this->recipient->name);
 });
+
+// --- Withdrawing a listing ---
+
+// The donor withdraws the listing. Pending and Confirmed reservations are cancelled,
+// but ones that already finished (like Collected) are left alone.
+it('cancels open reservations when the donor withdraws the listing', function () {
+    // Two open reservations and one that was already collected.
+    $pending = makeReservation(ReservationStatus::Pending);
+    $confirmed = makeReservation(ReservationStatus::Confirmed);
+    $collected = makeReservation(ReservationStatus::Collected);
+
+    // The donor presses Withdraw.
+    $this->actingAs($this->donor)
+        ->patch(route('listings.withdraw', $this->listing))
+        ->assertRedirect(route('listings.mine'));
+
+    // The open ones are now Cancelled, and the collected one hasn't changed.
+    expect($pending->fresh()->status)->toBe(ReservationStatus::Cancelled)
+        ->and($confirmed->fresh()->status)->toBe(ReservationStatus::Cancelled)
+        ->and($collected->fresh()->status)->toBe(ReservationStatus::Collected)
+        ->and($this->listing->fresh()->status)->toBe(ListingStatus::Withdrawn);
+
+    // The recipient can't see the pickup address any more.
+    $this->actingAs($this->recipient)->get(route('reservations.index'))->assertDontSee('10 Secret Street');
+});
