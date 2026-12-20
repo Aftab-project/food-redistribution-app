@@ -116,3 +116,34 @@
 ### Supervisor feedback
 
 - 
+
+---
+
+## Sprint 3
+
+**Dates:** 
+**Sprint goal:** 
+
+### What I planned
+
+- 
+
+### What I finished
+
+- #8 Reservation state machine: logged-in users reserve portions from a listing page using the atomic conditional update on the real listings table (lock and naive still selectable in config), never their own, withdrawn or past use-by food; Pending, Confirmed, Collected, Cancelled, NoShow and Expired with allowed changes only in ReservationStatus::allowedNext(); donor confirms (address then shown to the recipient) and marks Collected, either side cancels and portions go back; My reservations page and Requests for my food on My listings; policies on every action, 10 claims an hour (Pest tests pass, including 25 concurrent processes on 10 portions).
+
+### What went well
+
+- 
+
+### What didn't go well
+
+- 
+
+### What I'll change next sprint
+
+- 
+
+### Supervisor feedback
+
+- 

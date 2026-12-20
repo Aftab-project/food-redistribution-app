@@ -95,6 +95,9 @@ class SearchListings
             // Step 2: hide withdrawn listings.
             ->where('status', ListingStatus::Active->value)
 
+            // Issue #8: hide listings with no portions left (all reserved).
+            ->where('portions', '>', 0)
+
             // Hide use-by food that's past its date. Best-before food can still show (with a notice).
             // The use-by day itself still counts as OK.
             ->where(function (Builder $query) {

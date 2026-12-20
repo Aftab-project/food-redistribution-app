@@ -30,6 +30,11 @@
                 @endif
             @endcan
 
+            {{-- Issue #8: reservations on their food, with confirm / collected / cancel buttons --}}
+            @include('reservations::partials.requests-for-my-food')
+
+            <h2 class="px-4 sm:px-0 text-lg font-medium text-gray-900">{{ __('My food') }}</h2>
+
             {{-- Their listings, newest first --}}
             @forelse ($listings as $listing)
                 <div class="p-4 sm:p-6 bg-white shadow sm:rounded-lg space-y-2">
@@ -38,7 +43,7 @@
                     </h2>
                     <p class="text-sm text-gray-700">
                         {{ $listing->status->label() }} ·
-                        {{ trans_choice(':count portion|:count portions', $listing->portions) }} ·
+                        {{ trans_choice(':count portion left|:count portions left', $listing->portions) }} ·
                         {{ $listing->date_type->label() }} {{ $listing->food_date->format('j F Y') }}
                     </p>
 

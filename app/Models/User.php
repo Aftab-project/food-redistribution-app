@@ -7,6 +7,7 @@ use App\Modules\Accounts\Enums\Role;
 use App\Modules\Accounts\Models\AllergyProfile;
 use App\Modules\Accounts\Models\BusinessProfile;
 use App\Modules\Listings\Models\Listing;
+use App\Modules\Reservations\Models\Reservation;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -77,6 +78,12 @@ class User extends Authenticatable
     public function listings(): HasMany
     {
         return $this->hasMany(Listing::class);
+    }
+
+    // Issue #8: the reservations this person has made (as a recipient).
+    public function reservations(): HasMany
+    {
+        return $this->hasMany(Reservation::class);
     }
 
     // Is this person an admin? Yes or no.

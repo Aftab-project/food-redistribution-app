@@ -27,6 +27,11 @@
                     <x-nav-link :href="route('listings.mine')" :active="request()->routeIs('listings.*')">
                         {{ __('My listings') }}
                     </x-nav-link>
+
+                    {{-- Issue #8: the "My reservations" page. --}}
+                    <x-nav-link :href="route('reservations.index')" :active="request()->routeIs('reservations.*')">
+                        {{ __('My reservations') }}
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -111,6 +116,11 @@
             {{-- Issue #6: the same "My listings" link for the phone menu. --}}
             <x-responsive-nav-link :href="route('listings.mine')" :active="request()->routeIs('listings.*')">
                 {{ __('My listings') }}
+            </x-responsive-nav-link>
+
+            {{-- Issue #8: the same "My reservations" link for the phone menu. --}}
+            <x-responsive-nav-link :href="route('reservations.index')" :active="request()->routeIs('reservations.*')">
+                {{ __('My reservations') }}
             </x-responsive-nav-link>
         </div>
 

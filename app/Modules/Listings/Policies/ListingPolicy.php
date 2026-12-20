@@ -4,6 +4,8 @@ namespace App\Modules\Listings\Policies;
 
 use App\Models\User;
 use App\Modules\Listings\Models\Listing;
+use App\Modules\Reservations\Enums\ReservationStatus;
+use App\Modules\Reservations\Models\Reservation;
 
 // Issue #6: who can do what with a listing.
 // $user is the logged-in person, $listing is the listing they're acting on.
@@ -43,8 +45,14 @@ class ListingPolicy
 
     // Can this person see the exact pickup address?
     // For now only the donor. Recipients get it after a confirmed reservation (#8).
+    // Issue #8: the donor, or someone whose reservation on this listing is Confirmed.
     public function viewAddress(User $user, Listing $listing): bool
     {
-        return $listing->isOwnedBy($user);
+        return $listing->isOwnedBy($user)
+            || Reservation::query()
+                ->where('listing_id', $listing->id)
+                ->where('user_id', $user->id)
+                ->where('status', ReservationStatus::Confirmed->value)
+                ->exists();
     }
 }

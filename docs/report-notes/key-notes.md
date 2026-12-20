@@ -192,3 +192,35 @@ Keep filtering in SQL, rank with config weights, and only ever send rounded posi
 - app/Modules/Matching (SearchListings, SearchController, SearchRequest, search view), config/matching.php, resources/js/search-map.js
 - app/Modules/Matching/Tests/SearchTest.php
 - Commit "Search, ranking and map #7"
+
+---
+
+## 2026-12-20, #8: Reservation state machine with the atomic claim
+
+**What was found**
+
+- Reservations are saved in a new reservations table (listing, recipient, portions, status). listings.portions now means "portions still available": a claim takes portions off it and a cancel or no-show puts them back.
+- The claim on the real listings table uses the three #3 methods, picked by config('reservations.claim_strategy'). The default atomic method is one UPDATE that only takes the portions if enough are left, the listing is still active and use-by food isn't past its date. If no row changes, the claim fails.
+- In a Pest test, 25 separate PHP processes reserved 1 portion each of a 10-portion real listing at the same moment. With both the atomic and row-lock methods, exactly 10 portions were reserved and 0 were left.
+- The allowed changes are kept in one place, ReservationStatus::allowedNext(): Pending to Confirmed, Cancelled or Expired; Confirmed to Collected, Cancelled, NoShow or Expired. Collected, Cancelled, NoShow and Expired are final. A test tries all 36 pairs of states: the 7 allowed ones work and the other 29 are refused.
+- Every change goes through ChangeReservationStatus, which only updates the row if it is still in the state that was checked. So if both sides press Cancel at once, the portions only go back once.
+- ReservationPolicy: nobody can reserve their own, withdrawn, past use-by or fully reserved listings; only the donor confirms and marks Collected; the recipient or donor can cancel before collection. Claims are limited to 10 an hour per person.
+- The exact pickup address is shown to the donor, and to a recipient only while their reservation is Confirmed (ListingPolicy::viewAddress). Search now hides listings with no portions left.
+
+**What it shows**
+
+The atomic update from the #3 experiment works on the real table with multi-portion claims, and putting the state rules and the "only if unchanged" update in one place stops illegal changes and double-counted portions.
+
+**What to say in the report**
+
+The state machine is a small table of allowed changes in an enum, checked before every change and enforced again in the database update. Limitations: NoShow and Expired are only allowed changes so far, the scheduler that sets them is #9; a Pending reservation that is never confirmed stays Pending until #9 handles it; showing the address only while Confirmed (not after Collected) is my choice; the recipient's name is shown to the donor; withdrawing a listing doesn't cancel its reservations yet; the concurrency test runs on my laptop, not under the k6 load.
+
+**Conclusion**
+
+Use the atomic conditional update as the default claim, and keep every state change in ChangeReservationStatus with the rules in ReservationStatus.
+
+**Evidence**
+
+- app/Modules/Reservations (ClaimPortions, ChangeReservationStatus, ReservationStatus, ReservationPolicy, ReservationController, views, reservations migration)
+- app/Modules/Reservations/Tests/ReservationTest.php and ReservationConcurrencyTest.php
+- Commit "Reservation state machine #8"

@@ -10,6 +10,8 @@ use App\Modules\Listings\Enums\DateType;
 use App\Modules\Listings\Http\Requests\StoreListingRequest;
 use App\Modules\Listings\Http\Requests\UpdateListingRequest;
 use App\Modules\Listings\Models\Listing;
+use App\Modules\Reservations\Enums\ReservationStatus;
+use App\Modules\Reservations\Models\Reservation;
 use App\Support\Allergen;
 use App\Support\DietaryTag;
 use Illuminate\Http\RedirectResponse;
@@ -28,6 +30,13 @@ class ListingController extends Controller
         return view('listings::mine', [
             // Newest first.
             'listings' => $request->user()->listings()->latest()->get(),
+            // Issue #8: Pending and Confirmed reservations on their listings, oldest first.
+            'requests' => Reservation::query()
+                ->whereHas('listing', fn ($query) => $query->where('user_id', $request->user()->id))
+                ->whereIn('status', [ReservationStatus::Pending->value, ReservationStatus::Confirmed->value])
+                ->with(['listing', 'recipient'])
+                ->oldest()
+                ->get(),
         ]);
     }
 

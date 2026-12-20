@@ -6,6 +6,8 @@ use App\Models\User;
 use App\Modules\Accounts\Policies\UserPolicy;
 use App\Modules\Listings\Models\Listing;
 use App\Modules\Listings\Policies\ListingPolicy;
+use App\Modules\Reservations\Models\Reservation;
+use App\Modules\Reservations\Policies\ReservationPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -30,5 +32,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Issue #6: the permission rules for listings.
         Gate::policy(Listing::class, ListingPolicy::class);
+
+        // Issue #8: the permission rules for reservations.
+        Gate::policy(Reservation::class, ReservationPolicy::class);
     }
 }

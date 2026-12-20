@@ -34,7 +34,7 @@
 
                     {{-- The details, as a list of labels and values --}}
                     <dl class="grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-2 text-sm">
-                        <dt class="font-medium text-gray-700">{{ __('Portions') }}</dt>
+                        <dt class="font-medium text-gray-700">{{ __('Portions left') }}</dt>
                         <dd class="sm:col-span-2 text-gray-900">{{ $listing->portions }}</dd>
 
                         <dt class="font-medium text-gray-700">{{ $listing->date_type->label() }}</dt>
@@ -74,6 +74,11 @@
                             <dd class="sm:col-span-2 text-gray-900">{{ __('Shown once your reservation is confirmed.') }}</dd>
                         @endcan
                     </dl>
+
+                    {{-- Issue #8: the Reserve form, if this person can reserve it (ReservationPolicy::create) --}}
+                    @can('create', [App\Modules\Reservations\Models\Reservation::class, $listing])
+                        @include('reservations::partials.reserve-form')
+                    @endcan
 
                     {{-- Edit and withdraw buttons. Only the donor sees them, while it's still up. --}}
                     @can('update', $listing)
