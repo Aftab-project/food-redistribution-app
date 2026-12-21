@@ -48,6 +48,15 @@ Student: Aftab Khan (w1973895) | Supervisor: Jeffrey Ferguson
 4. Install the packages, run the migrations and start the app
 5. Run the tests to check everything works
 
+**Photo uploads:** listings can have photos of up to 5 MB each (3 per listing), so PHP needs these settings in its `php.ini`, then restart the server:
+
+```ini
+upload_max_filesize = 5M
+post_max_size = 20M
+```
+
+PHP's defaults (2M and 8M) are lower, so bigger photos would fail to upload. Run `php --ini` to see which `php.ini` is in use.
+
 ## Project management
 
 <!-- This links the repo to my methodology, so examiners can see Scrum actually being used. -->
