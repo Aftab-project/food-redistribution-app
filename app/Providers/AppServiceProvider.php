@@ -7,6 +7,8 @@ use App\Modules\Accounts\Policies\NotificationPolicy;
 use App\Modules\Accounts\Policies\UserPolicy;
 use App\Modules\Listings\Models\Listing;
 use App\Modules\Listings\Policies\ListingPolicy;
+use App\Modules\Requests\Models\FoodRequest;
+use App\Modules\Requests\Policies\FoodRequestPolicy;
 use App\Modules\Reservations\Models\Reservation;
 use App\Modules\Reservations\Policies\ReservationPolicy;
 use Illuminate\Notifications\DatabaseNotification;
@@ -40,5 +42,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Issue #10: the permission rules for in-app notifications.
         Gate::policy(DatabaseNotification::class, NotificationPolicy::class);
+
+        // Issue #11: the permission rules for requests on the board.
+        Gate::policy(FoodRequest::class, FoodRequestPolicy::class);
     }
 }

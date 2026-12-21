@@ -347,3 +347,33 @@ Re-save every uploaded image and serve it through the listing's policy.
 - app/Modules/Listings/Actions/SaveListingPhotos.php, Http/Controllers/ListingPhotoController.php, Models/ListingPhoto.php, the listing_photos migration
 - app/Modules/Listings/Tests/ListingPhotosTest.php (21 tests)
 - Commits "Photos on listings #21" and "Photo alt text #21"
+
+## 2026-12-21, #11: Community request board
+
+**What was found**
+
+- Logged-in users post a request with a short title, optional dietary tags, a postcode (looked up through the same PostcodeLookup as listings, so saved postcodes are shared), a radius of 1, 2, 5 or 10 km and an end date up to 14 days away. Each request's location is a PostGIS geography point with a GiST index, like listings.
+- The board shows open requests near a postcode the user types, newest first, 20 a page. Only the first part of the postcode (e.g. "SW1A") is shown, and not who asked. Users don't have a saved postcode, so the board asks for one, like Find food.
+- When a listing is created, NotifyMatchingRequesters finds open requests from other people whose own radius reaches the listing (ST_DWithin with radius_km * 1000), then keeps those where every title word is in the listing's title or description and the listing has every dietary tag asked for. Words are compared in lower case, whole words only, with words under 3 letters and a short list of common words ("looking", "please", "some" and so on) ignored. A title with no matchable words is refused on the form.
+- Each match is saved in food_request_matches, whose primary key is the request and listing together. insertOrIgnore only adds a row the first time, and the notification is only sent when a row was added, so nobody is told twice even if matching runs again. The donor's own requests are skipped.
+- The scheduler closes requests the day after their end date (CloseExpiredRequests, every five minutes, one UPDATE).
+- Posting is limited to 5 requests a day per person. Laravel's throttle middleware shares one counter per user across every route unless it's given a name, so the request routes have their own ("requests-post", "requests-board"). The existing listing (10 an hour) and search (60 a minute) limits have no name, so they still share one counter.
+- Requests are in "Download my data" with the full postcode, and are deleted with the account by cascade (and their matches with them).
+
+**What it shows**
+
+A simple word match plus PostGIS distance is enough to link what people ask for with what's listed, without any paid or AI service, and a database key is a simple way to make "notify once" hold.
+
+**What to say in the report**
+
+The board covers the "request board" feature from the proposal. Limitations: matching is whole words only, so "apple" doesn't match "apples" and spelling mistakes don't match; every word must match, so long titles match less; matching only runs when a listing is created, not when it's edited; the rate limit also counts failed attempts (for example a wrong postcode); the 5-a-day limit is a rolling 24 hours from the first post, not a calendar day.
+
+**Conclusion**
+
+Match new listings to open requests by distance, words and diets, and record each match so each requester is notified once.
+
+**Evidence**
+
+- app/Modules/Requests (Actions/NotifyMatchingRequesters.php, Actions/FindRequestsNear.php, Jobs/CloseExpiredRequests.php, Models/FoodRequest.php, the food_requests migration)
+- app/Modules/Requests/Tests/RequestBoardTest.php (36 tests)
+- Commit "Community request board #11"

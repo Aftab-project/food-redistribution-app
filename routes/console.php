@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Listings\Jobs\ExpireUseByListings;
+use App\Modules\Requests\Jobs\CloseExpiredRequests;
 use App\Modules\Reservations\Jobs\ExpireUnconfirmedReservations;
 use App\Modules\Reservations\Jobs\MarkNoShows;
 use Illuminate\Foundation\Inspiring;
@@ -17,3 +18,6 @@ Artisan::command('inspire', function () {
 Schedule::job(new ExpireUseByListings)->everyFiveMinutes()->withoutOverlapping();
 Schedule::job(new ExpireUnconfirmedReservations)->everyFiveMinutes()->withoutOverlapping();
 Schedule::job(new MarkNoShows)->everyFiveMinutes()->withoutOverlapping();
+
+// Issue #11: close requests on the board once their end date has passed.
+Schedule::job(new CloseExpiredRequests)->everyFiveMinutes()->withoutOverlapping();

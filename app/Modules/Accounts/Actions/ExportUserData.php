@@ -82,6 +82,18 @@ class ExportUserData
                 ])->all(),
             ])->all(),
 
+            // Issue #11: their requests on the board, with the full postcode, because it's their own data.
+            'food_requests' => $user->foodRequests()->oldest()->oldest('id')->get()->map(fn ($request) => [
+                'id' => $request->id,
+                'title' => $request->title,
+                'dietary_tags' => $request->dietary_tags,
+                'postcode' => $request->postcode,
+                'radius_km' => $request->radius_km,
+                'ends_on' => $request->ends_on->toDateString(),
+                'status' => $request->status->value,
+                'created_at' => $request->created_at?->toIso8601String(),
+            ])->all(),
+
             // Issue #10: their in-app notifications, oldest first.
             'notifications' => $user->notifications()->reorder()->oldest()->get()->map(fn ($notification) => [
                 'message' => $notification->data['message'] ?? null,

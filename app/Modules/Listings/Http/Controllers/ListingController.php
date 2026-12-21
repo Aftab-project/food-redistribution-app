@@ -11,6 +11,7 @@ use App\Modules\Listings\Enums\DateType;
 use App\Modules\Listings\Http\Requests\StoreListingRequest;
 use App\Modules\Listings\Http\Requests\UpdateListingRequest;
 use App\Modules\Listings\Models\Listing;
+use App\Modules\Requests\Actions\NotifyMatchingRequesters;
 use App\Modules\Reservations\Enums\ReservationStatus;
 use App\Modules\Reservations\Models\Reservation;
 use App\Support\Allergen;
@@ -53,7 +54,7 @@ class ListingController extends Controller
     }
 
     // Saving a new listing. StoreListingRequest has already checked the form and the permission.
-    public function store(StoreListingRequest $request, SaveListing $action, SaveListingPhotos $photos): RedirectResponse
+    public function store(StoreListingRequest $request, SaveListing $action, SaveListingPhotos $photos, NotifyMatchingRequesters $matches): RedirectResponse
     {
         // Issue #21: save the listing and its photos together. If the photos fail,
         // the listing isn't saved either.
@@ -63,6 +64,10 @@ class ListingController extends Controller
 
             return $listing;
         });
+
+        // Issue #11: tell anyone whose request on the board this new listing matches.
+        // This is after the transaction, so it only happens once the listing is really saved.
+        $matches->handle($listing);
 
         // Go to the new listing's page with a "Listing saved." message.
         return redirect()->route('listings.show', $listing)->with('status', 'listing-saved');
