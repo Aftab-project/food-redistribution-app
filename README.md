@@ -41,12 +41,42 @@ Student: Aftab Khan (w1973895) | Supervisor: Jeffrey Ferguson
 ## Running it locally
 
 <!-- Short steps so my supervisor or anyone marking it can get the app running on their own machine. -->
-<!-- I will fill in the exact commands once the Laravel project is set up in Sprint 0. -->
 1. Install PHP 8.3 or later, Composer, Node.js and PostgreSQL with PostGIS
-2. Clone this repo and copy `.env.example` to `.env`
-3. Add your database details to `.env`
-4. Install the packages, run the migrations and start the app
-5. Run the tests to check everything works
+2. Create two empty databases, `food_redistribution` for the app and `food_redistribution_test` for the tests (the PostGIS extension is turned on by a migration)
+3. Clone the repo and set it up:
+
+```bash
+git clone <repo-url>
+cd <repo-folder>
+cp .env.example .env
+```
+
+4. Add your database username and password to `.env` (`DB_USERNAME` and `DB_PASSWORD`)
+5. Install the packages, make the app key, create the tables and build the CSS and JavaScript:
+
+```bash
+composer install
+php artisan key:generate
+php artisan migrate
+npm install
+npm run build
+```
+
+6. Start the app, each in its own terminal (the queue sends notifications and the scheduler runs the clean-up jobs):
+
+```bash
+php artisan serve
+php artisan queue:work
+php artisan schedule:work
+```
+
+Then open http://localhost:8000.
+
+7. Run the tests to check everything works:
+
+```bash
+php artisan test
+```
 
 **Photo uploads:** listings can have photos of up to 5 MB each (3 per listing), so PHP needs these settings in its `php.ini`, then restart the server:
 
