@@ -64,10 +64,11 @@ class Listing extends Model
     }
 
     // Issue #21: the listing's photos (up to 3), oldest first, so the first one added
-    // is the one shown on listing cards.
+    // is the one shown on listing cards. chaperone() gives each photo this listing
+    // straight away, so ListingPhoto::altText() can use the title without another query.
     public function photos(): HasMany
     {
-        return $this->hasMany(ListingPhoto::class)->oldest('id');
+        return $this->hasMany(ListingPhoto::class)->oldest('id')->chaperone();
     }
 
     // Did this person post this listing? Yes or no.

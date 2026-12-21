@@ -25,12 +25,14 @@ class SaveListingPhotos
     private const QUALITY = 85;
 
     // $listing is the listing, $uploads are the new photo files (can be empty),
-    // and $removeIds are the ids of photos the donor ticked to remove (only on the edit page).
-    public function handle(Listing $listing, array $uploads, array $removeIds = []): void
+    // $removeIds are the ids of photos the donor ticked to remove (only on the edit page),
+    // $alts are the descriptions of the new photos (same keys as $uploads), and
+    // $savedAlts are new descriptions for photos already saved, keyed by photo id.
+    public function handle(Listing $listing, array $uploads, array $removeIds = [], array $alts = [], array $savedAlts = []): void
     {
         // 1. Turn every new photo into clean JPEG bytes first. If one can't be read,
-        //    stop here before anything is saved or deleted.
-        $cleaned = array_map(fn (UploadedFile $file) => $this->clean($file), $uploads);
+        //    stop here before anything is saved or deleted. array_filter skips empty photo boxes.
+        $cleaned = array_map(fn (UploadedFile $file) => $this->clean($file), array_filter($uploads));
 
         // 2. Remove the photos the donor ticked. whereIn on $listing->photos() means only
         //    this listing's own photos can ever be removed.
@@ -39,12 +41,28 @@ class SaveListingPhotos
             $photo->delete();
         }
 
-        // 3. Save the new photos, each with a random file name in the listing's own folder.
-        foreach ($cleaned as $jpeg) {
+        // 3. Change the descriptions of photos already saved. whereKey on $listing->photos()
+        //    means only this listing's own photos can be changed.
+        foreach ($savedAlts as $id => $alt) {
+            $listing->photos()->whereKey((int) $id)->update(['alt_text' => $this->tidy($alt)]);
+        }
+
+        // 4. Save the new photos, each with a random file name in the listing's own folder,
+        //    and the description typed next to it (if any).
+        foreach ($cleaned as $key => $jpeg) {
             $path = 'listing-photos/'.$listing->id.'/'.Str::uuid().'.jpg';
             Storage::disk('local')->put($path, $jpeg);
-            $listing->photos()->create(['path' => $path]);
+            $listing->photos()->create(['path' => $path, 'alt_text' => $this->tidy($alts[$key] ?? null)]);
         }
+    }
+
+    // Trim spaces from a description, and save nothing (null) if it's empty,
+    // so the listing's title is used instead.
+    private function tidy(?string $alt): ?string
+    {
+        $alt = trim((string) $alt);
+
+        return $alt === '' ? null : $alt;
     }
 
     // Open one photo, turn it the right way up, shrink it if it's big,

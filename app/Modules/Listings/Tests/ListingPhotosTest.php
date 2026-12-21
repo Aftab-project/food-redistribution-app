@@ -190,11 +190,11 @@ it('shows the photos on the listing page and in search results with alt text', f
 
     $this->actingAs($viewer)->get(route('listings.show', $listing))
         ->assertSee($url, false)
-        ->assertSee('alt="Photo 1 of Tins of chickpeas"', false);
+        ->assertSee('alt="Tins of chickpeas"', false);
 
     $this->actingAs($viewer)->get(route('search.results', ['postcode' => 'SW1A 1AA', 'radius' => 2]))
         ->assertSee($url, false)
-        ->assertSee('alt="Photo of Tins of chickpeas"', false);
+        ->assertSee('alt="Tins of chickpeas"', false);
 });
 
 it('includes photo links in the data export', function () {
@@ -215,4 +215,59 @@ it('deletes the photo files when the account is deleted', function () {
 
     Storage::disk('local')->assertMissing($path);
     expect(ListingPhoto::count())->toBe(0);
+});
+
+it('saves the description typed next to each photo, and uses the title when it is empty', function () {
+    $this->actingAs(User::factory()->create())->post(route('listings.store'), listingFormData([
+        'photos' => [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.jpg')],
+        'photo_alts' => ['  Four tins of chickpeas, front of the pack  ', ''],
+    ]))->assertSessionHasNoErrors();
+
+    [$first, $second] = Listing::first()->photos;
+
+    // Spaces are trimmed, and an empty description is saved as nothing.
+    expect($first->alt_text)->toBe('Four tins of chickpeas, front of the pack')
+        ->and($first->altText())->toBe('Four tins of chickpeas, front of the pack')
+        ->and($second->alt_text)->toBeNull()
+        ->and($second->altText())->toBe('Tins of chickpeas');
+
+    $this->get(route('listings.show', Listing::first()))
+        ->assertSee('alt="Four tins of chickpeas, front of the pack"', false)
+        ->assertSee('alt="Tins of chickpeas"', false);
+});
+
+it('ignores empty photo boxes', function () {
+    // The browser sends empty file boxes as nothing, so photos[1] is empty here.
+    $this->actingAs(User::factory()->create())->post(route('listings.store'), listingFormData([
+        'photos' => [0 => UploadedFile::fake()->image('a.jpg'), 1 => null],
+        'photo_alts' => [0 => 'A bag of apples', 1 => ''],
+    ]))->assertSessionHasNoErrors();
+
+    $photos = Listing::first()->photos;
+
+    expect($photos)->toHaveCount(1)
+        ->and($photos->first()->alt_text)->toBe('A bag of apples');
+});
+
+it('rejects photo descriptions over 150 characters', function () {
+    $this->actingAs(User::factory()->create())->post(route('listings.store'), listingFormData([
+        'photos' => [UploadedFile::fake()->image('a.jpg')],
+        'photo_alts' => [str_repeat('a', 151)],
+    ]))->assertSessionHasErrors('photo_alts.0');
+
+    expect(Listing::count())->toBe(0);
+});
+
+it('lets the donor change the description of a saved photo, but only on their own listing', function () {
+    $theirs = listingWithPhoto();
+    $mine = listingWithPhoto();
+    $myPhoto = $mine->photos->first();
+    $theirPhoto = $theirs->photos->first();
+
+    $this->actingAs($mine->donor)->put(route('listings.update', $mine), listingFormData([
+        'saved_photo_alts' => [$myPhoto->id => 'Close-up of the use-by date', $theirPhoto->id => 'Changed by someone else'],
+    ]))->assertSessionHasNoErrors();
+
+    expect($myPhoto->fresh()->alt_text)->toBe('Close-up of the use-by date')
+        ->and($theirPhoto->fresh()->alt_text)->toBeNull();
 });

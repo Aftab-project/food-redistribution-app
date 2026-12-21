@@ -32,7 +32,7 @@
                     @foreach ($listing->photos as $photo)
                         <li @class(['sm:col-span-3' => $loop->first && $loop->count === 1])>
                             <img src="{{ route('listings.photos.show', [$listing, $photo]) }}"
-                                 alt="{{ __('Photo :number of :title', ['number' => $loop->iteration, 'title' => $listing->title]) }}"
+                                 alt="{{ $photo->altText() }}"
                                  class="aspect-[4/3] w-full rounded-xl object-cover ring-1 ring-black/5">
                         </li>
                     @endforeach

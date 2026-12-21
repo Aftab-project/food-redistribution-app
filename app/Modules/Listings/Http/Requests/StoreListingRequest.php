@@ -75,7 +75,15 @@ class StoreListingRequest extends FormRequest
             // 5 MB (5120 KB) or less. The size limit in pixels stops huge images using up
             // all the memory when they're re-saved.
             'photos' => ['nullable', 'array', 'max:'.Listing::MAX_PHOTOS],
-            'photos.*' => ['file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:max_width=5000,max_height=5000'],
+            // "nullable" because the form has a box for each photo, and empty boxes are sent as nothing.
+            'photos.*' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:max_width=5000,max_height=5000'],
+
+            // An optional short description for each new photo (photo_alts[0] goes with photos[0]),
+            // and for photos already saved, keyed by the photo's id (edit page only).
+            'photo_alts' => ['nullable', 'array'],
+            'photo_alts.*' => ['nullable', 'string', 'max:150'],
+            'saved_photo_alts' => ['nullable', 'array'],
+            'saved_photo_alts.*' => ['nullable', 'string', 'max:150'],
 
             // Individuals must tick the box saying it's sealed packaged food or whole raw produce.
             // Food businesses don't see this box.
@@ -93,7 +101,7 @@ class StoreListingRequest extends FormRequest
             function (Validator $validator) {
                 $total = $this->existingPhotoCount()
                     - count(array_unique((array) $this->input('remove_photos', [])))
-                    + count($this->file('photos', []));
+                    + count(array_filter($this->file('photos', [])));
 
                 if ($total > Listing::MAX_PHOTOS) {
                     $validator->errors()->add('photos', 'A listing can have up to 3 photos. Remove one before adding another.');
@@ -127,6 +135,8 @@ class StoreListingRequest extends FormRequest
             'photos.*.mimes' => 'Each photo must be a JPEG, PNG or WebP image.',
             'photos.*.max' => 'Each photo must be 5 MB or smaller.',
             'photos.*.dimensions' => 'Each photo must be 5000 pixels or less on each side.',
+            'photo_alts.*.max' => 'Each photo description must be 150 characters or fewer.',
+            'saved_photo_alts.*.max' => 'Each photo description must be 150 characters or fewer.',
         ];
     }
 }

@@ -20,7 +20,7 @@
     {{-- Issue #21: the first photo, if the listing has one. The alt text names the food. --}}
     @if ($listing->photos->isNotEmpty())
         <img src="{{ route('listings.photos.show', [$listing, $listing->photos->first()]) }}"
-             alt="{{ __('Photo of :title', ['title' => $listing->title]) }}"
+             alt="{{ $listing->photos->first()->altText() }}"
              loading="lazy"
              class="aspect-[16/9] w-full rounded-xl object-cover ring-1 ring-black/5">
     @endif

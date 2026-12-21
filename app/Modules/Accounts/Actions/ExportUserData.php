@@ -77,6 +77,7 @@ class ExportUserData
                 // Issue #21: a link to each photo, which they can open while logged in.
                 'photos' => $listing->photos->map(fn ($photo) => [
                     'url' => route('listings.photos.show', [$listing, $photo]),
+                    'alt_text' => $photo->alt_text,
                     'added_at' => $photo->created_at?->toIso8601String(),
                 ])->all(),
             ])->all(),

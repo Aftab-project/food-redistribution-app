@@ -129,20 +129,31 @@
 </fieldset>
 
 {{-- Issue #21: photos (optional, up to 3). On the edit page the saved photos show first,
-     each with a "Remove this photo" tick box. --}}
+     each with its description and a "Remove this photo" tick box. Then there's one box for
+     each photo they can still add, each with an optional description for screen readers. --}}
+@php($savedCount = $listing?->photos->count() ?? 0)
 <fieldset>
     <legend class="block text-base font-bold text-gray-900">{{ __('Photos (optional)') }}</legend>
     <p id="photos-help" class="mt-1 text-sm text-gray-700">
         {{ __('Add up to 3 photos of the food, like the pack, the date and the allergen label. JPEG, PNG or WebP, up to 5 MB each. Don\'t show people\'s faces or your address.') }}
     </p>
+    <p id="photo-alt-help" class="mt-1 text-sm text-gray-700">
+        {{ __('You can describe each photo for people who use screen readers, like "Two tins of chickpeas, front of the pack". If you leave it empty, we use the listing title.') }}
+    </p>
 
-    @if ($listing?->photos->isNotEmpty())
-        <ul class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+    {{-- The photos already saved (edit page only) --}}
+    @if ($savedCount > 0)
+        <ul class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
             @foreach ($listing->photos as $photo)
-                <li class="space-y-1">
-                    <img src="{{ route('listings.photos.show', [$listing, $photo]) }}"
-                         alt="{{ __('Photo :number of :title', ['number' => $loop->iteration, 'title' => $listing->title]) }}"
+                <li class="space-y-2">
+                    <img src="{{ route('listings.photos.show', [$listing, $photo]) }}" alt="{{ $photo->altText() }}"
                          class="aspect-[4/3] w-full rounded-xl object-cover ring-1 ring-black/5">
+                    <div>
+                        <x-label for="saved_photo_alt_{{ $photo->id }}" :value="__('Description of photo :number', ['number' => $loop->iteration])" />
+                        <x-input id="saved_photo_alt_{{ $photo->id }}" name="saved_photo_alts[{{ $photo->id }}]" type="text" maxlength="150"
+                                 class="mt-1 w-full" aria-describedby="photo-alt-help"
+                                 :value="old('saved_photo_alts.'.$photo->id, $photo->alt_text)" />
+                    </div>
                     <x-label inline for="remove_photo_{{ $photo->id }}">
                         <x-checkbox id="remove_photo_{{ $photo->id }}" name="remove_photos[]" value="{{ $photo->id }}"
                                     :checked="in_array($photo->id, old('remove_photos', []))" />
@@ -151,17 +162,35 @@
                 </li>
             @endforeach
         </ul>
+        <x-input-error :messages="$errors->get('saved_photo_alts.*')" class="mt-2" />
     @endif
 
-    <div class="mt-3">
-        <x-label for="photos" :value="__('Choose photos')" />
-        {{-- "multiple" lets them pick more than one photo at once --}}
-        <input id="photos" name="photos[]" type="file" multiple accept="image/jpeg,image/png,image/webp"
-               aria-describedby="photos-help"
-               class="mt-1 block w-full rounded-xl border-2 border-dashed border-brand-300 bg-brand-50 p-3 text-base text-gray-900 file:me-3 file:min-h-11 file:rounded-xl file:border-0 file:bg-brand-800 file:px-4 file:font-bold file:text-white hover:file:bg-brand-900">
-    </div>
+    {{-- One box for each photo they can still add --}}
+    @for ($i = 0; $i < App\Modules\Listings\Models\Listing::MAX_PHOTOS - $savedCount; $i++)
+        <div class="mt-3 space-y-3 rounded-xl border-2 border-dashed border-brand-300 bg-brand-50 p-4">
+            <div>
+                <x-label for="photo_{{ $i }}" :value="__('Photo :number', ['number' => $savedCount + $i + 1])" />
+                <input id="photo_{{ $i }}" name="photos[{{ $i }}]" type="file" accept="image/jpeg,image/png,image/webp"
+                       aria-describedby="photos-help"
+                       class="mt-1 block w-full text-base text-gray-900 file:me-3 file:min-h-11 file:rounded-xl file:border-0 file:bg-brand-800 file:px-4 file:font-bold file:text-white hover:file:bg-brand-900">
+                <x-input-error :messages="$errors->get('photos.'.$i)" class="mt-2" />
+            </div>
+            <div>
+                <x-label for="photo_alt_{{ $i }}" :value="__('Description of photo :number (optional)', ['number' => $savedCount + $i + 1])" />
+                <x-input id="photo_alt_{{ $i }}" name="photo_alts[{{ $i }}]" type="text" maxlength="150"
+                         class="mt-1 w-full" aria-describedby="photo-alt-help"
+                         :value="old('photo_alts.'.$i)" />
+                <x-input-error :messages="$errors->get('photo_alts.'.$i)" class="mt-2" />
+            </div>
+        </div>
+    @endfor
+
+    {{-- If all 3 are used, say how to swap one --}}
+    @if ($savedCount >= App\Modules\Listings\Models\Listing::MAX_PHOTOS)
+        <p class="mt-3 text-sm text-gray-700">{{ __('This listing has 3 photos. To add a different one, remove a photo and save, then add the new one.') }}</p>
+    @endif
+
     <x-input-error :messages="$errors->get('photos')" class="mt-2" />
-    <x-input-error :messages="$errors->get('photos.*')" class="mt-2" />
     <x-input-error :messages="$errors->get('remove_photos.*')" class="mt-2" />
 </fieldset>
 

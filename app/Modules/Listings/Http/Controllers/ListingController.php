@@ -59,7 +59,7 @@ class ListingController extends Controller
         // the listing isn't saved either.
         $listing = DB::transaction(function () use ($request, $action, $photos) {
             $listing = $action->handle($request->user(), $request->validated());
-            $photos->handle($listing, $request->file('photos', []));
+            $photos->handle($listing, $request->file('photos', []), [], $request->input('photo_alts', []));
 
             return $listing;
         });
@@ -90,7 +90,13 @@ class ListingController extends Controller
         // Issue #21: save the changes, add any new photos and remove the ticked ones, all together.
         DB::transaction(function () use ($request, $listing, $action, $photos) {
             $action->handle($request->user(), $request->validated(), $listing);
-            $photos->handle($listing, $request->file('photos', []), $request->input('remove_photos', []));
+            $photos->handle(
+                $listing,
+                $request->file('photos', []),
+                $request->input('remove_photos', []),
+                $request->input('photo_alts', []),
+                $request->input('saved_photo_alts', []),
+            );
         });
 
         return redirect()->route('listings.show', $listing)->with('status', 'listing-saved');
