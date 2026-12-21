@@ -57,7 +57,7 @@ class ExportUserData
 
             // Issue #6: every listing they've posted, including the private pickup address,
             // because it's their own data.
-            'listings' => $user->listings()->oldest()->get()->map(fn ($listing) => [
+            'listings' => $user->listings()->with('photos')->oldest()->get()->map(fn ($listing) => [
                 'id' => $listing->id,
                 'title' => $listing->title,
                 'description' => $listing->description,
@@ -74,6 +74,11 @@ class ExportUserData
                 'sealed_declared_at' => $listing->sealed_declared_at?->toIso8601String(),
                 'status' => $listing->status->value,
                 'created_at' => $listing->created_at?->toIso8601String(),
+                // Issue #21: a link to each photo, which they can open while logged in.
+                'photos' => $listing->photos->map(fn ($photo) => [
+                    'url' => route('listings.photos.show', [$listing, $photo]),
+                    'added_at' => $photo->created_at?->toIso8601String(),
+                ])->all(),
             ])->all(),
 
             // Issue #10: their in-app notifications, oldest first.

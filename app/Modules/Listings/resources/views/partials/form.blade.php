@@ -128,6 +128,43 @@
     </div>
 </fieldset>
 
+{{-- Issue #21: photos (optional, up to 3). On the edit page the saved photos show first,
+     each with a "Remove this photo" tick box. --}}
+<fieldset>
+    <legend class="block text-base font-bold text-gray-900">{{ __('Photos (optional)') }}</legend>
+    <p id="photos-help" class="mt-1 text-sm text-gray-700">
+        {{ __('Add up to 3 photos of the food, like the pack, the date and the allergen label. JPEG, PNG or WebP, up to 5 MB each. Don\'t show people\'s faces or your address.') }}
+    </p>
+
+    @if ($listing?->photos->isNotEmpty())
+        <ul class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            @foreach ($listing->photos as $photo)
+                <li class="space-y-1">
+                    <img src="{{ route('listings.photos.show', [$listing, $photo]) }}"
+                         alt="{{ __('Photo :number of :title', ['number' => $loop->iteration, 'title' => $listing->title]) }}"
+                         class="aspect-[4/3] w-full rounded-xl object-cover ring-1 ring-black/5">
+                    <x-label inline for="remove_photo_{{ $photo->id }}">
+                        <x-checkbox id="remove_photo_{{ $photo->id }}" name="remove_photos[]" value="{{ $photo->id }}"
+                                    :checked="in_array($photo->id, old('remove_photos', []))" />
+                        <span>{{ __('Remove photo :number', ['number' => $loop->iteration]) }}</span>
+                    </x-label>
+                </li>
+            @endforeach
+        </ul>
+    @endif
+
+    <div class="mt-3">
+        <x-label for="photos" :value="__('Choose photos')" />
+        {{-- "multiple" lets them pick more than one photo at once --}}
+        <input id="photos" name="photos[]" type="file" multiple accept="image/jpeg,image/png,image/webp"
+               aria-describedby="photos-help"
+               class="mt-1 block w-full rounded-xl border-2 border-dashed border-brand-300 bg-brand-50 p-3 text-base text-gray-900 file:me-3 file:min-h-11 file:rounded-xl file:border-0 file:bg-brand-800 file:px-4 file:font-bold file:text-white hover:file:bg-brand-900">
+    </div>
+    <x-input-error :messages="$errors->get('photos')" class="mt-2" />
+    <x-input-error :messages="$errors->get('photos.*')" class="mt-2" />
+    <x-input-error :messages="$errors->get('remove_photos.*')" class="mt-2" />
+</fieldset>
+
 {{-- Postcode --}}
 <div>
     <x-label for="postcode" :value="__('Postcode')" />

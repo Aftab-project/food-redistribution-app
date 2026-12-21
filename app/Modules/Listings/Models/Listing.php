@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 // Issue #6: one food listing.
 // The columns that can be filled in from the form. user_id, location, status and
@@ -27,6 +28,9 @@ class Listing extends Model
 {
     // HasFactory lets my tests make pretend listings quickly.
     use HasFactory;
+
+    // Issue #21: the most photos a listing can have.
+    public const MAX_PHOTOS = 3;
 
     // Tell Laravel how to treat some of the saved values.
     protected function casts(): array
@@ -57,6 +61,13 @@ class Listing extends Model
     public function donor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    // Issue #21: the listing's photos (up to 3), oldest first, so the first one added
+    // is the one shown on listing cards.
+    public function photos(): HasMany
+    {
+        return $this->hasMany(ListingPhoto::class)->oldest('id');
     }
 
     // Did this person post this listing? Yes or no.

@@ -5,7 +5,8 @@
 
     <x-card class="max-w-2xl">
         {{-- The form. It's empty here, so I pass no listing. --}}
-        <form method="post" action="{{ route('listings.store') }}" class="space-y-6">
+        {{-- enctype="multipart/form-data" lets the form send photo files (issue #21) --}}
+        <form method="post" action="{{ route('listings.store') }}" enctype="multipart/form-data" class="space-y-6">
             @include('listings::partials.form', ['listing' => null])
 
             <x-button>{{ __('Save listing') }}</x-button>

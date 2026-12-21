@@ -5,7 +5,8 @@
 
     <x-card class="max-w-2xl">
         {{-- The same form, filled in with this listing's details --}}
-        <form method="post" action="{{ route('listings.update', $listing) }}" class="space-y-6">
+        {{-- enctype="multipart/form-data" lets the form send photo files (issue #21) --}}
+        <form method="post" action="{{ route('listings.update', $listing) }}" enctype="multipart/form-data" class="space-y-6">
             @method('put')
             @include('listings::partials.form', ['listing' => $listing])
 

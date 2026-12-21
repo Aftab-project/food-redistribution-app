@@ -316,3 +316,32 @@ Use the shared components for every new page instead of writing Tailwind classes
 - tailwind.config.js and resources/css/app.css
 - All 302 Pest tests pass
 - Commit "Restyle UI #20"
+
+## 2026-12-21, #21: Photos on listings
+
+**What was found**
+
+- Donors can add up to 3 photos to a listing (optional), as JPEG, PNG or WebP, up to 5 MB and 5000 pixels a side. The "up to 3" rule counts photos already saved, minus ones being removed, plus new ones, in the form request.
+- Every photo is opened and saved again as a new JPEG with PHP's GD extension (free, already installed). This throws away hidden data such as the GPS location phones add, which could reveal a donor's home even though the app hides the pickup address until a reservation is confirmed. Photos are turned the right way up first and shrunk to 1600 pixels on the longest side.
+- Photos are stored on the private disk (storage/app/private/listing-photos/{listing id}) with random file names, and only sent through a route that checks ListingPolicy::view, so a withdrawn or past use-by listing's photos are hidden in the same way as the listing. scopeBindings() makes the photo belong to the listing in the web address.
+- Saving a listing and its photos happens in one database transaction, and all photos are processed before anything is saved, so a bad photo saves nothing.
+- Photos show on the listing page and the first one on listing cards, with alt text. Search loads photos with one extra query (eager loading) to avoid one query per result.
+- Data rights: the export lists a link to each photo, and deleting the account deletes the photo files as well as the rows.
+
+**What it shows**
+
+Letting people upload files brings a privacy risk (hidden location data) and a security risk (files served to the wrong people); re-encoding and policy-checked serving deal with both without paid services.
+
+**What to say in the report**
+
+Photos make listings clearer. Limitations: photos are not checked for unsuitable content (left to moderation, #12); the test for removing the location uses a pretend EXIF block rather than a real phone photo; on my laptop PHP's upload limits (upload_max_filesize 2M, post_max_size 8M) are lower than the app's 5 MB limit, so bigger photos fail until php.ini is changed; the export links to photos instead of including the image files.
+
+**Conclusion**
+
+Re-save every uploaded image and serve it through the listing's policy.
+
+**Evidence**
+
+- app/Modules/Listings/Actions/SaveListingPhotos.php, Http/Controllers/ListingPhotoController.php, Models/ListingPhoto.php, the listing_photos migration
+- app/Modules/Listings/Tests/ListingPhotosTest.php (17 tests); all 319 Pest tests pass
+- Commit "Photos on listings #21"

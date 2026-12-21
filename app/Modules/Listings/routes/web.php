@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Listings\Http\Controllers\ListingController;
+use App\Modules\Listings\Http\Controllers\ListingPhotoController;
 use Illuminate\Support\Facades\Route;
 
 // Issue #6: listings. Every route needs a logged-in user;
@@ -19,4 +20,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/listings/{listing}/edit', [ListingController::class, 'edit'])->name('listings.edit');
     Route::put('/listings/{listing}', [ListingController::class, 'update'])->name('listings.update');
     Route::patch('/listings/{listing}/withdraw', [ListingController::class, 'withdraw'])->name('listings.withdraw');
+
+    // Issue #21: one photo of a listing. scopeBindings() means the photo must belong to
+    // this listing, otherwise it's "not found".
+    Route::get('/listings/{listing}/photos/{photo}', [ListingPhotoController::class, 'show'])
+        ->scopeBindings()
+        ->name('listings.photos.show');
 });

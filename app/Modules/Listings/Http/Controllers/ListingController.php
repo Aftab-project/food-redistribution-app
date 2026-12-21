@@ -4,6 +4,7 @@ namespace App\Modules\Listings\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Listings\Actions\SaveListing;
+use App\Modules\Listings\Actions\SaveListingPhotos;
 use App\Modules\Listings\Actions\WithdrawListing;
 use App\Modules\Listings\Enums\AllergenStatus;
 use App\Modules\Listings\Enums\DateType;
@@ -16,6 +17,7 @@ use App\Support\Allergen;
 use App\Support\DietaryTag;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -29,7 +31,8 @@ class ListingController extends Controller
     {
         return view('listings::mine', [
             // Newest first.
-            'listings' => $request->user()->listings()->latest()->get(),
+            // Issue #21: with('photos') loads all their photos in one go, for the cards.
+            'listings' => $request->user()->listings()->with('photos')->latest()->get(),
             // Issue #8: Pending and Confirmed reservations on their listings, oldest first.
             'requests' => Reservation::query()
                 ->whereHas('listing', fn ($query) => $query->where('user_id', $request->user()->id))
@@ -50,9 +53,16 @@ class ListingController extends Controller
     }
 
     // Saving a new listing. StoreListingRequest has already checked the form and the permission.
-    public function store(StoreListingRequest $request, SaveListing $action): RedirectResponse
+    public function store(StoreListingRequest $request, SaveListing $action, SaveListingPhotos $photos): RedirectResponse
     {
-        $listing = $action->handle($request->user(), $request->validated());
+        // Issue #21: save the listing and its photos together. If the photos fail,
+        // the listing isn't saved either.
+        $listing = DB::transaction(function () use ($request, $action, $photos) {
+            $listing = $action->handle($request->user(), $request->validated());
+            $photos->handle($listing, $request->file('photos', []));
+
+            return $listing;
+        });
 
         // Go to the new listing's page with a "Listing saved." message.
         return redirect()->route('listings.show', $listing)->with('status', 'listing-saved');
@@ -75,9 +85,13 @@ class ListingController extends Controller
     }
 
     // Saving changes. UpdateListingRequest has already checked the form and that they're the donor.
-    public function update(UpdateListingRequest $request, Listing $listing, SaveListing $action): RedirectResponse
+    public function update(UpdateListingRequest $request, Listing $listing, SaveListing $action, SaveListingPhotos $photos): RedirectResponse
     {
-        $action->handle($request->user(), $request->validated(), $listing);
+        // Issue #21: save the changes, add any new photos and remove the ticked ones, all together.
+        DB::transaction(function () use ($request, $listing, $action, $photos) {
+            $action->handle($request->user(), $request->validated(), $listing);
+            $photos->handle($listing, $request->file('photos', []), $request->input('remove_photos', []));
+        });
 
         return redirect()->route('listings.show', $listing)->with('status', 'listing-saved');
     }

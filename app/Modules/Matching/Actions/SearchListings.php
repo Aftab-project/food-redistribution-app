@@ -21,9 +21,10 @@ class SearchListings
     private const POINT = 'ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography';
 
     // Runs the search and gives back the listings in ranked order.
+    // Issue #21: with('photos') loads the results' photos in one extra query, for the cards.
     public function handle(float $latitude, float $longitude, int $radiusKm, array $allergens = [], array $diets = []): Collection
     {
-        return $this->query($latitude, $longitude, $radiusKm, $allergens, $diets)->get();
+        return $this->query($latitude, $longitude, $radiusKm, $allergens, $diets)->with('photos')->get();
     }
 
     // Builds the search query without running it.

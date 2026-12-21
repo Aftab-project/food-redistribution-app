@@ -17,6 +17,14 @@
 @endphp
 
 <x-card {{ $attributes->merge(['class' => 'space-y-4 border-t-8 transition hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none '.$strip]) }}>
+    {{-- Issue #21: the first photo, if the listing has one. The alt text names the food. --}}
+    @if ($listing->photos->isNotEmpty())
+        <img src="{{ route('listings.photos.show', [$listing, $listing->photos->first()]) }}"
+             alt="{{ __('Photo of :title', ['title' => $listing->title]) }}"
+             loading="lazy"
+             class="aspect-[16/9] w-full rounded-xl object-cover ring-1 ring-black/5">
+    @endif
+
     {{-- A basket icon, then the title, which links to the listing's own page --}}
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="flex items-start gap-3">

@@ -26,6 +26,19 @@
         @endif
 
         <x-card class="space-y-5">
+            {{-- Issue #21: the listing's photos, if it has any --}}
+            @if ($listing->photos->isNotEmpty())
+                <ul class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    @foreach ($listing->photos as $photo)
+                        <li @class(['sm:col-span-3' => $loop->first && $loop->count === 1])>
+                            <img src="{{ route('listings.photos.show', [$listing, $photo]) }}"
+                                 alt="{{ __('Photo :number of :title', ['number' => $loop->iteration, 'title' => $listing->title]) }}"
+                                 class="aspect-[4/3] w-full rounded-xl object-cover ring-1 ring-black/5">
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+
             {{-- Portions left and the date, as badges --}}
             <div class="flex flex-wrap gap-2">
                 <x-badge type="highlight">{{ trans_choice(':count portion left|:count portions left', $listing->portions) }}</x-badge>

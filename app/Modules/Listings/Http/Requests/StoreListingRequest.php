@@ -10,6 +10,7 @@ use App\Support\Allergen;
 use App\Support\DietaryTag;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 // Issue #6: this file checks the "List food" form before anything is saved.
 class StoreListingRequest extends FormRequest
@@ -70,12 +71,42 @@ class StoreListingRequest extends FormRequest
             // The exact address. Only the donor sees it for now.
             'pickup_address' => ['required', 'string', 'max:255'],
 
+            // Issue #21: photos are optional. Up to 3, each a JPEG, PNG or WebP image of
+            // 5 MB (5120 KB) or less. The size limit in pixels stops huge images using up
+            // all the memory when they're re-saved.
+            'photos' => ['nullable', 'array', 'max:'.Listing::MAX_PHOTOS],
+            'photos.*' => ['file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:max_width=5000,max_height=5000'],
+
             // Individuals must tick the box saying it's sealed packaged food or whole raw produce.
             // Food businesses don't see this box.
             'sealed_declaration' => [
                 Rule::when($this->user()->role === Role::Individual, ['accepted']),
             ],
         ];
+    }
+
+    // Issue #21: one more check after the rules above. The photos already on the listing,
+    // minus any being removed, plus the new ones, can't be more than 3.
+    public function after(): array
+    {
+        return [
+            function (Validator $validator) {
+                $total = $this->existingPhotoCount()
+                    - count(array_unique((array) $this->input('remove_photos', [])))
+                    + count($this->file('photos', []));
+
+                if ($total > Listing::MAX_PHOTOS) {
+                    $validator->errors()->add('photos', 'A listing can have up to 3 photos. Remove one before adding another.');
+                }
+            },
+        ];
+    }
+
+    // How many photos the listing has already. A new listing has none.
+    // UpdateListingRequest changes this to count the listing's saved photos.
+    protected function existingPhotoCount(): int
+    {
+        return 0;
     }
 
     // My own wording for the error messages, so they're clear.
@@ -90,6 +121,12 @@ class StoreListingRequest extends FormRequest
             'allergens.prohibited_unless' => 'Only tick allergens if you chose "It contains some of the 14 allergens".',
             'pickup_ends_at.after' => 'The pickup end time must be after the start time.',
             'sealed_declaration.accepted' => 'You need to confirm the food is sealed packaged food or whole raw produce.',
+            'photos.max' => 'A listing can have up to 3 photos.',
+            'photos.*.uploaded' => 'A photo couldn\'t be uploaded. It may be too big.',
+            'photos.*.image' => 'Each photo must be a JPEG, PNG or WebP image.',
+            'photos.*.mimes' => 'Each photo must be a JPEG, PNG or WebP image.',
+            'photos.*.max' => 'Each photo must be 5 MB or smaller.',
+            'photos.*.dimensions' => 'Each photo must be 5000 pixels or less on each side.',
         ];
     }
 }

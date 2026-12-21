@@ -6,7 +6,7 @@
     <x-card class="max-w-2xl space-y-4">
         {{-- A short explanation of what the download contains --}}
         <p class="text-base text-gray-800">
-            {{ __('You can download a copy of the data we hold about your account as a JSON file. It includes your name, email address, role, when you confirmed you are 18 or over, your allergy profile and consent date if you saved one, your listings, your notifications and, for food businesses, your business profile.') }}
+            {{ __('You can download a copy of the data we hold about your account as a JSON file. It includes your name, email address, role, when you confirmed you are 18 or over, your allergy profile and consent date if you saved one, your listings with links to their photos, your notifications and, for food businesses, your business profile.') }}
         </p>
 
         {{-- The download button. It's a link, so it works with the keyboard too. --}}
