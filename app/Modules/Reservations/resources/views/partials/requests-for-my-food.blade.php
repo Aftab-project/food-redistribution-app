@@ -44,6 +44,14 @@
                         <x-button variant="danger">{{ __('Cancel') }}</x-button>
                     </form>
                 @endcan
+
+                {{-- Issue #12: block the person who reserved it. This doesn't cancel the reservation. --}}
+                @can('create', [App\Modules\Moderation\Models\Block::class, $reservation])
+                    <form method="post" action="{{ route('blocks.reservation', $reservation) }}">
+                        @csrf
+                        <x-button variant="secondary">{{ __('Block') }}<span class="sr-only"> {{ $reservation->recipient->name }}</span></x-button>
+                    </form>
+                @endcan
             </div>
         </x-card>
     @empty

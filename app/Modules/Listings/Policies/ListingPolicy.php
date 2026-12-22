@@ -4,6 +4,7 @@ namespace App\Modules\Listings\Policies;
 
 use App\Models\User;
 use App\Modules\Listings\Models\Listing;
+use App\Modules\Moderation\Models\Block;
 use App\Modules\Reservations\Enums\ReservationStatus;
 use App\Modules\Reservations\Models\Reservation;
 
@@ -14,9 +15,10 @@ class ListingPolicy
     // Can this person post a new listing?
     // canPostListings() is on the User model: individuals can, food businesses only
     // once they've added their registration number, moderators and admins can't.
+    // Issue #12: a suspended person can't post.
     public function create(User $user): bool
     {
-        return $user->canPostListings();
+        return $user->canPostListings() && ! $user->isSuspended();
     }
 
     // Can this person open the listing's page?
@@ -28,7 +30,10 @@ class ListingPolicy
         }
 
         // Anyone else only if it's still up and not past its use-by date.
-        return $listing->isActive() && ! $listing->isPastUseBy();
+        // Issue #12: and not if either of them has blocked the other.
+        return $listing->isActive()
+            && ! $listing->isPastUseBy()
+            && ! Block::between($user, $listing->user_id);
     }
 
     // Can this person edit the listing? Only the donor, and only while it's still up.

@@ -3,6 +3,7 @@
 namespace App\Modules\Requests\Actions;
 
 use App\Modules\Listings\Models\Listing;
+use App\Modules\Moderation\Models\Block;
 use App\Modules\Requests\Enums\FoodRequestStatus;
 use App\Modules\Requests\Models\FoodRequest;
 use App\Modules\Requests\Notifications\RequestMatched;
@@ -15,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 //      (ignoring case and short common words, see FoodRequest::keywords)
 //   3. the listing has every dietary tag the request asked for
 // The donor is never told about their own listing, and nobody is told twice.
+// Issue #12: nobody is told about a listing from someone they've blocked, or who has blocked them.
 class NotifyMatchingRequesters
 {
     public function handle(Listing $listing): void
@@ -25,6 +27,8 @@ class NotifyMatchingRequesters
             ->where('status', FoodRequestStatus::Open->value)
             ->whereDate('ends_on', '>=', today())
             ->where('user_id', '!=', $listing->user_id)
+            // Issue #12: leave out requests from people the donor has blocked, or who have blocked the donor.
+            ->whereNotIn('user_id', Block::idsHiddenFrom($listing->donor))
             ->whereRaw(
                 'ST_DWithin(location, (SELECT location FROM listings WHERE id = ?), radius_km * 1000)',
                 [$listing->id],

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Modules\Moderation\Http\Middleware\EnsureUserIsNotSuspended;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -59,6 +60,16 @@ class LoginRequest extends FormRequest
 
             throw ValidationException::withMessages([
                 'email' => trans('auth.failed'),
+            ]);
+        }
+
+        // Issue #12: the password was right, but a suspended person can't log in.
+        // Log them straight back out and say why.
+        if (Auth::user()->isSuspended()) {
+            Auth::guard('web')->logout();
+
+            throw ValidationException::withMessages([
+                'email' => EnsureUserIsNotSuspended::MESSAGE,
             ]);
         }
 

@@ -22,20 +22,26 @@ class SearchListings
 
     // Runs the search and gives back the listings in ranked order.
     // Issue #21: with('photos') loads the results' photos in one extra query, for the cards.
-    public function handle(float $latitude, float $longitude, int $radiusKm, array $allergens = [], array $diets = []): Collection
+    // Issue #12: $hiddenDonors are the ids of people blocked either way, whose listings are left out.
+    public function handle(float $latitude, float $longitude, int $radiusKm, array $allergens = [], array $diets = [], array $hiddenDonors = []): Collection
     {
-        return $this->query($latitude, $longitude, $radiusKm, $allergens, $diets)->with('photos')->get();
+        return $this->query($latitude, $longitude, $radiusKm, $allergens, $diets, $hiddenDonors)->with('photos')->get();
     }
 
     // Builds the search query without running it.
     // It's public so a test can check the database uses the GiST index.
-    public function query(float $latitude, float $longitude, int $radiusKm, array $allergens = [], array $diets = []): Builder
+    public function query(float $latitude, float $longitude, int $radiusKm, array $allergens = [], array $diets = [], array $hiddenDonors = []): Builder
     {
         // The radius in metres, because PostGIS geography works in metres.
         $radiusMetres = $radiusKm * 1000;
 
         // Steps 1 and 2: the nearby listings that pass every filter.
         $nearby = $this->nearby($latitude, $longitude, $radiusMetres, $allergens, $diets);
+
+        // Issue #12: hide listings from people blocked either way.
+        if ($hiddenDonors !== []) {
+            $nearby->whereNotIn('user_id', $hiddenDonors);
+        }
 
         // Step 3: wrap that in an outer query so I can sort and limit it.
         // I call the inner query "listings" so Laravel still treats each row as a Listing.

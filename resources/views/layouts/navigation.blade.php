@@ -89,10 +89,29 @@
                             {{ __('Download my data') }}
                         </x-dropdown-link>
 
+                        {{-- Issue #12: the "Blocked people" page. --}}
+                        <x-dropdown-link :href="route('blocks.index')">
+                            {{ __('Blocked people') }}
+                        </x-dropdown-link>
+
                         {{-- Issue #4: only admins see the "Manage users" link. --}}
                         @can('viewAny', App\Models\User::class)
                             <x-dropdown-link :href="route('admin.users.index')">
                                 {{ __('Manage users') }}
+                            </x-dropdown-link>
+                        @endcan
+
+                        {{-- Issue #12: only moderators and admins see the moderation queue link. --}}
+                        @can('viewAny', App\Modules\Moderation\Models\Report::class)
+                            <x-dropdown-link :href="route('moderation.queue')">
+                                {{ __('Moderation queue') }}
+                            </x-dropdown-link>
+                        @endcan
+
+                        {{-- Issue #12: only admins see the audit log link. --}}
+                        @can('viewAny', App\Modules\Moderation\Models\AuditLog::class)
+                            <x-dropdown-link :href="route('admin.audit-log')">
+                                {{ __('Audit log') }}
                             </x-dropdown-link>
                         @endcan
 
@@ -189,10 +208,27 @@
                     {{ __('Download my data') }}
                 </x-responsive-nav-link>
 
+                {{-- Issue #12: the same "Blocked people" link for the phone menu. --}}
+                <x-responsive-nav-link :href="route('blocks.index')">
+                    {{ __('Blocked people') }}
+                </x-responsive-nav-link>
+
                 {{-- Issue #4: only admins see the "Manage users" link. --}}
                 @can('viewAny', App\Models\User::class)
                     <x-responsive-nav-link :href="route('admin.users.index')">
                         {{ __('Manage users') }}
+                    </x-responsive-nav-link>
+                @endcan
+
+                {{-- Issue #12: the same moderation queue and audit log links for the phone menu. --}}
+                @can('viewAny', App\Modules\Moderation\Models\Report::class)
+                    <x-responsive-nav-link :href="route('moderation.queue')">
+                        {{ __('Moderation queue') }}
+                    </x-responsive-nav-link>
+                @endcan
+                @can('viewAny', App\Modules\Moderation\Models\AuditLog::class)
+                    <x-responsive-nav-link :href="route('admin.audit-log')">
+                        {{ __('Audit log') }}
                     </x-responsive-nav-link>
                 @endcan
 

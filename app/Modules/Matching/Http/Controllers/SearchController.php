@@ -5,6 +5,7 @@ namespace App\Modules\Matching\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Modules\Matching\Actions\SearchListings;
 use App\Modules\Matching\Http\Requests\SearchRequest;
+use App\Modules\Moderation\Models\Block;
 use App\Support\Allergen;
 use App\Support\DietaryTag;
 use App\Support\Postcodes\PostcodeLookup;
@@ -44,6 +45,8 @@ class SearchController extends Controller
             (int) $request->validated('radius'),
             $request->allergensToAvoid(),
             $request->validated('diets') ?? [],
+            // Issue #12: leave out listings from people they've blocked, or who have blocked them.
+            Block::idsHiddenFrom($request->user()),
         );
 
         // What the map needs for each result: the title, the rounded (approximate) position

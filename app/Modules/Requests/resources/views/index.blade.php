@@ -13,6 +13,9 @@
             <x-alert type="success">{{ __('Request closed.') }}</x-alert>
         @elseif (session('status') === 'request-deleted')
             <x-alert type="success">{{ __('Request deleted.') }}</x-alert>
+        {{-- Issue #12: message after reporting a request --}}
+        @elseif (session('status') === 'report-sent')
+            <x-alert type="success">{{ __('Thanks. Your report has been sent to a moderator.') }}</x-alert>
         @endif
 
         <p class="text-base text-gray-800">
@@ -91,8 +94,23 @@
             {{-- The results, once they've typed a postcode --}}
             @if ($nearby !== null)
                 @forelse ($nearby as $foodRequest)
-                    <x-card as="article">
+                    <x-card as="article" class="space-y-3">
                         @include('requests::partials.details', ['foodRequest' => $foodRequest])
+
+                        {{-- Issue #12: report the request, or block the person who asked.
+                             The hidden words say which request each button is for. --}}
+                        <div class="flex flex-wrap items-center gap-3">
+                            @can('create', [App\Modules\Moderation\Models\Report::class, $foodRequest])
+                                <x-button variant="secondary" :href="route('reports.request', $foodRequest)">{{ __('Report') }}<span class="sr-only"> "{{ $foodRequest->title }}"</span></x-button>
+                            @endcan
+
+                            @can('create', [App\Modules\Moderation\Models\Block::class, $foodRequest])
+                                <form method="post" action="{{ route('blocks.request', $foodRequest) }}">
+                                    @csrf
+                                    <x-button variant="secondary">{{ __('Block the person who asked') }}<span class="sr-only"> "{{ $foodRequest->title }}"</span></x-button>
+                                </form>
+                            @endcan
+                        </div>
                     </x-card>
                 @empty
                     <x-empty-state>{{ __('There are no open requests near this postcode.') }}</x-empty-state>

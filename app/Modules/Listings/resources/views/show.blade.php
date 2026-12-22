@@ -8,6 +8,9 @@
         {{-- Message after saving --}}
         @if (session('status') === 'listing-saved')
             <x-alert type="success">{{ __('Listing saved.') }}</x-alert>
+        {{-- Issue #12: message after reporting the listing or one of its photos --}}
+        @elseif (session('status') === 'report-sent')
+            <x-alert type="success">{{ __('Thanks. Your report has been sent to a moderator.') }}</x-alert>
         @endif
 
         {{-- If it's been withdrawn (only the donor can still see it) --}}
@@ -34,6 +37,12 @@
                             <img src="{{ route('listings.photos.show', [$listing, $photo]) }}"
                                  alt="{{ $photo->altText() }}"
                                  class="aspect-[4/3] w-full rounded-xl object-cover ring-1 ring-black/5">
+                            {{-- Issue #12: a link to report this photo, for people who can (not the donor) --}}
+                            @can('create', [App\Modules\Moderation\Models\Report::class, $photo])
+                                <a href="{{ route('reports.photo', [$listing, $photo]) }}" class="mt-1 inline-flex min-h-11 items-center text-sm font-bold text-brand-900 underline">
+                                    {{ __('Report photo') }}<span class="sr-only"> {{ $loop->iteration }}</span>
+                                </a>
+                            @endcan
                         </li>
                     @endforeach
                 </ul>
@@ -118,6 +127,23 @@
                     </form>
                 </div>
             @endcan
+
+            {{-- Issue #12: report the listing, or block the person who posted it.
+                 Only people who aren't the donor see these. --}}
+            @if (auth()->user()->can('create', [App\Modules\Moderation\Models\Report::class, $listing]) || auth()->user()->can('create', [App\Modules\Moderation\Models\Block::class, $listing]))
+                <div class="flex flex-wrap items-center gap-3 border-t border-gray-200 pt-5">
+                    @can('create', [App\Modules\Moderation\Models\Report::class, $listing])
+                        <x-button variant="secondary" :href="route('reports.listing', $listing)">{{ __('Report this listing') }}</x-button>
+                    @endcan
+
+                    @can('create', [App\Modules\Moderation\Models\Block::class, $listing])
+                        <form method="post" action="{{ route('blocks.listing', $listing) }}">
+                            @csrf
+                            <x-button variant="secondary">{{ __('Block the person who posted this') }}</x-button>
+                        </form>
+                    @endcan
+                </div>
+            @endif
         </x-card>
     </div>
 </x-app-layout>

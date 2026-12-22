@@ -377,3 +377,32 @@ Match new listings to open requests by distance, words and diets, and record eac
 - app/Modules/Requests (Actions/NotifyMatchingRequesters.php, Actions/FindRequestsNear.php, Jobs/CloseExpiredRequests.php, Models/FoodRequest.php, the food_requests migration)
 - app/Modules/Requests/Tests/RequestBoardTest.php (36 tests)
 - Commit "Community request board #11"
+
+## 2026-12-22, #12: Moderation, blocking and audit log
+
+**What was found**
+
+- Users report a listing, a listing photo or a request with one of five reasons and an optional note (500 characters). A unique index on (reporter, item type, item id) and a form check allow one report per person per item. Reporting is limited to 10 a day with its own throttle counter. Nobody can report their own items or items they can't see.
+- Blocks work both ways. Search and the Requests board leave out listings and requests from anyone blocked either way (whereNotIn on the user ids, added to the existing PostGIS queries), ListingPolicy::view and ReservationPolicy::create say no, and NotifyMatchingRequesters skips them. People are blocked from a listing, a request or a reservation on their food, so the app never has to show a donor's or requester's name; the Blocked people page shows where they were blocked from instead.
+- The moderation queue (moderators and admins only, by ReportPolicy) groups open reports by item, with the count, reasons and notes. Dismiss closes every open report on the item; remove withdraws a listing through the existing WithdrawListing (so its reservations are cancelled and recipients notified as usual), closes a request or deletes a photo and its file; suspend marks the person who posted it. Moderators can't suspend themselves, other moderators or admins.
+- Suspension is checked in three places: the login form refuses a suspended account even with the right password, a middleware on every web page logs out a suspended user who was already logged in, and the create policies for listings, reservations, reports and requests say no.
+- Every moderator and admin action, including role changes from #4, adds an audit_logs row in the same transaction: who, what, which item (type and id, plus its title), which user, and when. Only admins can view it. The model refuses updates and deletes, and a PostgreSQL trigger refuses them even from plain SQL. The trigger only lets the database empty actor_id or target_user_id when that account is deleted (ON DELETE SET NULL), so the entry is kept and shown as "deleted user".
+- Reports and blocks are in "Download my data" (blocks without the other person's name or id) and are deleted with the account by cascade.
+
+**What it shows**
+
+Blocking can reuse the existing search and matching queries with one extra filter, and a database trigger gives a stronger "nobody can edit the audit log" guarantee than application code alone.
+
+**What to say in the report**
+
+This covers report and block, the moderation queue and the audit log from the proposal (OWASP A01 and A09). Limitations: there's no way to lift a suspension yet; a suspended person's listings and requests stay up until a moderator removes them; reports and suspensions don't send notifications; when a moderator withdraws a listing the donor sees the same "You withdrew this listing" message as their own withdrawal; reports on items their owner has since deleted stay in the queue until dismissed; blocking doesn't cancel reservations that already exist; audit entries keep the item's title after the account is deleted (but never names or emails); a database superuser could still drop the trigger.
+
+**Conclusion**
+
+Keep moderation in its own module, check every action with policies, and make the audit log append-only in the database itself.
+
+**Evidence**
+
+- app/Modules/Moderation (Actions, Models, Policies, Http/Middleware/EnsureUserIsNotSuspended.php, the moderation migration with the audit_logs trigger)
+- app/Modules/Moderation/Tests (ReportingTest.php, BlockingTest.php, ModerationQueueTest.php, AuditLogTest.php: 78 tests)
+- Commit "Moderation, blocking and audit log #12"

@@ -4,6 +4,7 @@ namespace App\Modules\Reservations\Policies;
 
 use App\Models\User;
 use App\Modules\Listings\Models\Listing;
+use App\Modules\Moderation\Models\Block;
 use App\Modules\Reservations\Enums\ReservationStatus;
 use App\Modules\Reservations\Models\Reservation;
 
@@ -14,12 +15,15 @@ class ReservationPolicy
     // Can this person reserve portions of this listing?
     // Not their own listing, not a withdrawn one, not use-by food past its date,
     // and only while some portions are left.
+    // Issue #12: not if they're suspended, or if either of them has blocked the other.
     public function create(User $user, Listing $listing): bool
     {
         return ! $listing->isOwnedBy($user)
             && $listing->isActive()
             && ! $listing->isPastUseBy()
-            && $listing->portions > 0;
+            && $listing->portions > 0
+            && ! $user->isSuspended()
+            && ! Block::between($user, $listing->user_id);
     }
 
     // Can this person confirm it? Only the donor, and only while it's Pending.

@@ -94,6 +94,24 @@ class ExportUserData
                 'created_at' => $request->created_at?->toIso8601String(),
             ])->all(),
 
+            // Issue #12: the reports they've made: what kind of item, its number, the reason,
+            // their note and where it's up to.
+            'reports' => $user->reports()->oldest()->oldest('id')->get()->map(fn ($report) => [
+                'item_type' => $report->reportable_type,
+                'item_id' => $report->reportable_id,
+                'reason' => $report->reason->value,
+                'note' => $report->note,
+                'status' => $report->status->value,
+                'created_at' => $report->created_at?->toIso8601String(),
+            ])->all(),
+
+            // Issue #12: the people they've blocked, by where they blocked them from.
+            // The other person's name and id are left out, because that's their data, not this user's.
+            'blocks' => $user->blocks()->oldest()->oldest('id')->get()->map(fn ($block) => [
+                'blocked_from' => $block->blocked_from,
+                'created_at' => $block->created_at?->toIso8601String(),
+            ])->all(),
+
             // Issue #10: their in-app notifications, oldest first.
             'notifications' => $user->notifications()->reorder()->oldest()->get()->map(fn ($notification) => [
                 'message' => $notification->data['message'] ?? null,

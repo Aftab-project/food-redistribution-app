@@ -37,7 +37,8 @@ class UserRoleController extends Controller
     public function update(ChangeRoleRequest $request, User $user, ChangeRole $action): RedirectResponse
     {
         // Give the person their new role.
-        $action->handle($user, Role::from($request->validated('role')));
+        // Issue #12: the admin is passed in too, for the audit log.
+        $action->handle($user, Role::from($request->validated('role')), $request->user());
 
         // Go back to the list with a message saying whose role changed.
         return redirect()->route('admin.users.index')->with('status', "Role updated for {$user->name}.");

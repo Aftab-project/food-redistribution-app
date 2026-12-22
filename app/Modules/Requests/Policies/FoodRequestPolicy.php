@@ -3,6 +3,7 @@
 namespace App\Modules\Requests\Policies;
 
 use App\Models\User;
+use App\Modules\Moderation\Models\Block;
 use App\Modules\Requests\Models\FoodRequest;
 
 // Issue #11: who can do what with a request on the board.
@@ -10,9 +11,22 @@ use App\Modules\Requests\Models\FoodRequest;
 class FoodRequestPolicy
 {
     // Anyone logged in can post a request (the routes already need a login).
+    // Issue #12: but not if they're suspended.
     public function create(User $user): bool
     {
-        return true;
+        return ! $user->isSuspended();
+    }
+
+    // Issue #12: can this person see this request (to report it or block the person who asked)?
+    // The person who asked always can. Anyone else only while it's open, and not if
+    // either of them has blocked the other.
+    public function view(User $user, FoodRequest $foodRequest): bool
+    {
+        if ($foodRequest->isOwnedBy($user)) {
+            return true;
+        }
+
+        return $foodRequest->isOpen() && ! Block::between($user, $foodRequest->user_id);
     }
 
     // Only the person who asked can close it, and only while it's open.

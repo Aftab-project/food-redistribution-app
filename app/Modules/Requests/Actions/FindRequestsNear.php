@@ -3,6 +3,7 @@
 namespace App\Modules\Requests\Actions;
 
 use App\Models\User;
+use App\Modules\Moderation\Models\Block;
 use App\Modules\Requests\Enums\FoodRequestStatus;
 use App\Modules\Requests\Models\FoodRequest;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -20,6 +21,8 @@ class FindRequestsNear
             // The end day itself still counts as open, until the scheduler closes it.
             ->whereDate('ends_on', '>=', today())
             ->where('user_id', '!=', $viewer->id)
+            // Issue #12: leave out people they've blocked, or who have blocked them.
+            ->whereNotIn('user_id', Block::idsHiddenFrom($viewer))
             // Within the radius, in metres, using the GiST index.
             ->whereRaw(
                 'ST_DWithin(location, ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography, ?)',

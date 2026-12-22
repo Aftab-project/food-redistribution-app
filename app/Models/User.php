@@ -7,6 +7,8 @@ use App\Modules\Accounts\Enums\Role;
 use App\Modules\Accounts\Models\AllergyProfile;
 use App\Modules\Accounts\Models\BusinessProfile;
 use App\Modules\Listings\Models\Listing;
+use App\Modules\Moderation\Models\Block;
+use App\Modules\Moderation\Models\Report;
 use App\Modules\Requests\Models\FoodRequest;
 use App\Modules\Reservations\Models\Reservation;
 use Database\Factories\UserFactory;
@@ -46,6 +48,8 @@ class User extends Authenticatable
             // The role is turned into one of the four roles in Role.php.
             'role' => Role::class,
             'age_confirmed_at' => 'datetime',
+            // Issue #12: when a moderator suspended them (empty if they're not suspended).
+            'suspended_at' => 'datetime',
         ];
     }
 
@@ -91,6 +95,30 @@ class User extends Authenticatable
     public function foodRequests(): HasMany
     {
         return $this->hasMany(FoodRequest::class);
+    }
+
+    // Issue #12: the reports this person has made.
+    public function reports(): HasMany
+    {
+        return $this->hasMany(Report::class);
+    }
+
+    // Issue #12: the people this person has blocked.
+    public function blocks(): HasMany
+    {
+        return $this->hasMany(Block::class, 'blocker_id');
+    }
+
+    // Issue #12: is this person a moderator or an admin? They can use the moderation queue.
+    public function isStaff(): bool
+    {
+        return in_array($this->role, [Role::Moderator, Role::Admin], true);
+    }
+
+    // Issue #12: has a moderator suspended this person? Yes or no.
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
     }
 
     // Is this person an admin? Yes or no.

@@ -14,6 +14,9 @@ class DeleteAccount
      * Delete the user and their personal data.
      * The business profile, allergy profile, listings and board requests (#11) are removed
      * by the database (cascade on delete).
+     * Issue #12: their reports and blocks (both ones they made and ones against them) are also
+     * removed by cascade. Audit log entries are kept: the database just empties the link to
+     * this user, so the audit log shows "deleted user".
      * Notifications aren't linked that way, so I delete them myself.
      * Issue #21: the database removes the photo rows with the listings, but the photo
      * files are on disk, so I delete each listing's photo folder myself.
