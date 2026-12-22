@@ -1,5 +1,7 @@
 {{-- The menu at the top of every logged-in page. It came with Laravel Breeze, and I added links
-     for issue #4. Alpine keeps track of whether the phone menu is open. --}}
+     for issue #4. Alpine keeps track of whether the phone menu is open.
+     The full row of links only shows on laptop-sized screens (lg), because five links and the
+     name don't fit on a tablet. Smaller screens use the menu button instead. --}}
 {{-- Issue #10: how many unread notifications this person has, for the bell. --}}
 @php($unreadCount = Auth::user()->unreadNotifications()->count())
 <nav x-data="{ open: false }" aria-label="{{ __('Main menu') }}" class="border-b border-brand-100 bg-white shadow-sm">
@@ -17,7 +19,7 @@
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden space-x-6 sm:ms-8 sm:flex sm:items-center">
+                <div class="hidden space-x-5 lg:ms-8 lg:flex lg:items-center">
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
@@ -45,7 +47,7 @@
             </div>
 
             <!-- Settings Dropdown -->
-            <div class="hidden sm:ms-6 sm:flex sm:items-center">
+            <div class="hidden lg:ms-6 lg:flex lg:items-center">
                 {{-- Issue #10: the notifications bell with the unread count. It's a normal link, so it
                      works with the keyboard. The screen-reader text says the count in words. --}}
                 <a href="{{ route('notifications.index') }}"
@@ -116,8 +118,9 @@
                         @endcan
 
                         <!-- Authentication -->
-                        {{-- Logging out sends a form (not a plain link), so other websites can't log people out --}}
-                        <form method="POST" action="{{ route('logout') }}">
+                        {{-- Logging out sends a form (not a plain link), so other websites can't log people out.
+                             A thin line above it keeps it apart from the other links. --}}
+                        <form method="POST" action="{{ route('logout') }}" class="border-t border-gray-100">
                             @csrf
 
                             <x-dropdown-link :href="route('logout')"
@@ -131,7 +134,7 @@
             </div>
 
             <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
+            <div class="-me-2 flex items-center lg:hidden">
                 {{-- Issue #10: the same bell for phones, next to the menu button. --}}
                 <a href="{{ route('notifications.index') }}"
                    class="relative me-1 inline-flex h-11 w-11 items-center justify-center rounded-full text-brand-900 hover:bg-brand-50">
@@ -158,7 +161,7 @@
     </div>
 
     <!-- Responsive Navigation Menu -->
-    <div id="phone-menu" :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
+    <div id="phone-menu" :class="{'block': open, 'hidden': ! open}" class="hidden lg:hidden">
         <div class="space-y-1 pb-3 pt-2">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}

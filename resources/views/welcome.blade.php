@@ -9,7 +9,7 @@
     <head>
         @include('layouts.partials.head')
     </head>
-    <body class="min-h-screen bg-cream font-sans text-gray-900 antialiased">
+    <body class="flex min-h-screen flex-col bg-cream font-sans text-gray-900 antialiased">
         @include('layouts.partials.skip-link')
 
         {{-- The top bar: the logo and app name, then "Find food" and "List food", then log in and
@@ -66,29 +66,24 @@
             </nav>
         </header>
 
-        <main id="main">
+        <main id="main" class="flex-1">
             {{-- The hero: what the app does and the two main buttons on the left, and a picture
                  of a food basket on the right. On phones the picture goes underneath. --}}
             <section aria-labelledby="intro-heading" class="overflow-hidden bg-gradient-to-b from-white to-cream">
-                <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-4 pt-10 sm:px-6 md:grid-cols-2 md:pb-6 md:pt-16">
+                <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-8 pt-10 sm:px-6 md:grid-cols-2 md:pb-12 md:pt-16">
                     <div class="space-y-6">
-                        {{-- The small pill above the heading --}}
-                        <p class="inline-flex items-center gap-2 rounded-full bg-accent-100 px-4 py-1.5 text-sm font-bold text-accent-900 ring-1 ring-accent-300">
-                            <x-icon name="leaf" class="h-4 w-4" />
-                            {{ __('Free · Local · Safe') }}
-                        </p>
-                        <h1 id="intro-heading" class="text-4xl font-extrabold leading-tight text-gray-900 sm:text-5xl">
+                        <h1 id="intro-heading" class="max-w-xl text-4xl font-extrabold leading-[1.1] tracking-tight text-gray-900 sm:text-5xl lg:text-6xl">
                             {{ __('Share spare food with people near you') }}
                         </h1>
-                        <p class="text-lg text-gray-800">
+                        <p class="max-w-lg text-lg leading-relaxed text-gray-800">
                             {{ __(':app is free. People and small food businesses list food they don\'t need, and people nearby reserve it and collect it before it goes out of date.', ['app' => config('app.name')]) }}
                         </p>
-                        <div class="flex flex-col gap-3 sm:flex-row">
-                            <x-button :href="route('search.index')" class="text-lg">
+                        <div class="flex flex-col gap-3 pt-2 sm:flex-row">
+                            <x-button size="lg" :href="route('search.index')">
                                 <x-icon name="search" class="h-5 w-5" />
                                 {{ __('Find food') }}
                             </x-button>
-                            <x-button variant="secondary" :href="route('listings.create')" class="text-lg">
+                            <x-button size="lg" variant="secondary" :href="route('listings.create')">
                                 <x-icon name="circle-plus" class="h-5 w-5" />
                                 {{ __('List food') }}
                             </x-button>
@@ -104,6 +99,9 @@
                             <path d="M248 28c74-6 168 30 196 102 28 72-12 150-70 202-58 52-150 74-226 44C72 346 20 270 30 190 40 110 112 40 248 28Z" fill="#dcfce7" />
                             <path d="M392 52c34 8 60 40 54 74-6 34-44 52-78 44-34-8-52-44-44-74 8-30 34-52 68-44Z" fill="#fef3c7" />
                             <path d="M70 300c26-8 58 6 66 32 8 26-10 54-38 60-28 6-56-10-60-36-4-26 6-48 32-56Z" fill="#e0f2fe" />
+
+                            {{-- A soft shadow on the "ground" under the basket, so it sits on something --}}
+                            <ellipse cx="240" cy="392" rx="138" ry="12" fill="#166534" opacity="0.12" />
 
                             {{-- The basket handle, behind the food --}}
                             <path d="M140 244 C150 110 330 110 340 244" fill="none" stroke="#166534" stroke-width="14" stroke-linecap="round" />
@@ -150,34 +148,52 @@
                 </div>
             </section>
 
-            {{-- How it works, in three steps. It's a numbered list, so screen readers say "1 of 3" and so on. --}}
-            <section aria-labelledby="how-heading" class="mx-auto max-w-6xl space-y-6 px-4 pb-12 pt-6 sm:px-6">
+            {{-- How it works, in three steps. It's a numbered list, so screen readers say "1 of 3" and so on.
+                 On bigger screens a thin line joins the three numbers; on phones a line runs down the side. --}}
+            <section aria-labelledby="how-heading" class="mx-auto max-w-6xl space-y-8 px-4 pb-14 pt-6 sm:px-6">
                 <h2 id="how-heading" class="text-3xl font-extrabold text-gray-900">{{ __('How it works') }}</h2>
-                <ol class="grid items-stretch gap-5 sm:grid-cols-3">
-                    <x-card as="li" class="space-y-3 transition hover:-translate-y-1 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none">
-                        <span class="flex h-14 w-14 items-center justify-center rounded-full bg-accent-100 text-accent-800">
-                            <x-icon name="clipboard-list" class="h-7 w-7" />
-                        </span>
-                        <p aria-hidden="true" class="text-sm font-bold uppercase tracking-wide text-gray-700">{{ __('Step 1') }}</p>
-                        <h3 class="text-xl font-extrabold text-brand-900">{{ __('List') }}</h3>
-                        <p class="text-base text-gray-800">{{ __('Add the food, how many portions there are, the date on the pack, any allergens and a time to pick it up.') }}</p>
-                    </x-card>
-                    <x-card as="li" class="space-y-3 transition hover:-translate-y-1 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none">
-                        <span class="flex h-14 w-14 items-center justify-center rounded-full bg-brand-100 text-brand-800">
-                            <x-icon name="calendar-check" class="h-7 w-7" />
-                        </span>
-                        <p aria-hidden="true" class="text-sm font-bold uppercase tracking-wide text-gray-700">{{ __('Step 2') }}</p>
-                        <h3 class="text-xl font-extrabold text-brand-900">{{ __('Reserve') }}</h3>
-                        <p class="text-base text-gray-800">{{ __('Search for food near you, hide anything with allergens you avoid or the wrong diet, and reserve the portions you need.') }}</p>
-                    </x-card>
-                    <x-card as="li" class="space-y-3 transition hover:-translate-y-1 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none">
-                        <span class="flex h-14 w-14 items-center justify-center rounded-full bg-sky-100 text-sky-800">
-                            <x-icon name="map-pin" class="h-7 w-7" />
-                        </span>
-                        <p aria-hidden="true" class="text-sm font-bold uppercase tracking-wide text-gray-700">{{ __('Step 3') }}</p>
-                        <h3 class="text-xl font-extrabold text-brand-900">{{ __('Collect') }}</h3>
-                        <p class="text-base text-gray-800">{{ __('When the donor confirms, you see the pickup address. Collect the food during the pickup time.') }}</p>
-                    </x-card>
+                <ol class="relative grid gap-8 sm:grid-cols-3 sm:gap-6">
+                    {{-- The joining line, behind the numbers. Decoration only. --}}
+                    <span aria-hidden="true" class="absolute bottom-6 start-6 top-6 w-0.5 bg-brand-200 sm:bottom-auto sm:end-[32%] sm:top-6 sm:h-0.5 sm:w-auto"></span>
+                    <li class="relative flex gap-4 sm:flex-col">
+                        {{-- The step number in a green circle. aria-hidden because the numbered list already says it. --}}
+                        <span aria-hidden="true" class="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-800 text-xl font-extrabold text-white ring-4 ring-cream">1</span>
+                        <div class="space-y-2">
+                            <h3 class="flex items-center gap-2 text-xl font-extrabold text-brand-900">
+                                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-accent-100 text-accent-800">
+                                    <x-icon name="clipboard-list" class="h-5 w-5" />
+                                </span>
+                                {{ __('List') }}
+                            </h3>
+                            <p class="max-w-xs text-base text-gray-800">{{ __('Add the food, how many portions there are, the date on the pack, any allergens and a time to pick it up.') }}</p>
+                        </div>
+                    </li>
+                    <li class="relative flex gap-4 sm:flex-col">
+                        {{-- The step number in a green circle. aria-hidden because the numbered list already says it. --}}
+                        <span aria-hidden="true" class="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-800 text-xl font-extrabold text-white ring-4 ring-cream">2</span>
+                        <div class="space-y-2">
+                            <h3 class="flex items-center gap-2 text-xl font-extrabold text-brand-900">
+                                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-100 text-brand-800">
+                                    <x-icon name="calendar-check" class="h-5 w-5" />
+                                </span>
+                                {{ __('Reserve') }}
+                            </h3>
+                            <p class="max-w-xs text-base text-gray-800">{{ __('Search for food near you, hide anything with allergens you avoid or the wrong diet, and reserve the portions you need.') }}</p>
+                        </div>
+                    </li>
+                    <li class="relative flex gap-4 sm:flex-col">
+                        {{-- The step number in a green circle. aria-hidden because the numbered list already says it. --}}
+                        <span aria-hidden="true" class="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-800 text-xl font-extrabold text-white ring-4 ring-cream">3</span>
+                        <div class="space-y-2">
+                            <h3 class="flex items-center gap-2 text-xl font-extrabold text-brand-900">
+                                <span class="flex h-9 w-9 items-center justify-center rounded-full bg-sky-100 text-sky-800">
+                                    <x-icon name="map-pin" class="h-5 w-5" />
+                                </span>
+                                {{ __('Collect') }}
+                            </h3>
+                            <p class="max-w-xs text-base text-gray-800">{{ __('When the donor confirms, you see the pickup address. Collect the food during the pickup time.') }}</p>
+                        </div>
+                    </li>
                 </ol>
             </section>
 
@@ -232,7 +248,7 @@
             <section aria-labelledby="band-heading" class="on-dark bg-brand-800 text-white">
                 <div class="mx-auto flex max-w-6xl flex-col items-start gap-5 px-4 py-12 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                     <h2 id="band-heading" class="text-2xl font-extrabold sm:text-3xl">{{ __('Good food shouldn\'t go to waste.') }}</h2>
-                    <x-button variant="secondary" :href="route('search.index')" class="text-lg">
+                    <x-button size="lg" variant="secondary" :href="route('search.index')">
                         {{ __('Find food near you') }}
                         <x-icon name="arrow-right" class="h-5 w-5" />
                     </x-button>
@@ -240,35 +256,7 @@
             </section>
         </main>
 
-        {{-- The footer: the app name, links to the main pages and the OpenStreetMap credit --}}
-        <footer class="border-t border-brand-100 bg-white">
-            <div class="mx-auto grid max-w-6xl gap-6 px-4 py-10 sm:grid-cols-3 sm:px-6">
-                <div class="space-y-2">
-                    <p class="flex items-center gap-2 text-lg font-extrabold text-brand-900">
-                        <x-application-logo class="h-8 w-8" />
-                        {{ config('app.name') }}
-                    </p>
-                    <p class="text-sm text-gray-700">{{ __('Free food sharing with people near you.') }}</p>
-                </div>
-
-                <nav aria-label="{{ __('Footer') }}">
-                    <ul class="space-y-1">
-                        <li><a href="{{ route('search.index') }}" class="inline-flex min-h-11 items-center font-semibold text-brand-900 underline underline-offset-4">{{ __('Find food') }}</a></li>
-                        <li><a href="{{ route('listings.create') }}" class="inline-flex min-h-11 items-center font-semibold text-brand-900 underline underline-offset-4">{{ __('List food') }}</a></li>
-                        @auth
-                            <li><a href="{{ route('dashboard') }}" class="inline-flex min-h-11 items-center font-semibold text-brand-900 underline underline-offset-4">{{ __('Dashboard') }}</a></li>
-                        @else
-                            <li><a href="{{ route('login') }}" class="inline-flex min-h-11 items-center font-semibold text-brand-900 underline underline-offset-4">{{ __('Log in') }}</a></li>
-                            <li><a href="{{ route('register') }}" class="inline-flex min-h-11 items-center font-semibold text-brand-900 underline underline-offset-4">{{ __('Register') }}</a></li>
-                        @endauth
-                    </ul>
-                </nav>
-
-                {{-- The search map uses OpenStreetMap, so it gets the credit here too --}}
-                <p class="text-sm text-gray-700">
-                    {{ __('Map data') }} &copy; <a href="https://www.openstreetmap.org/copyright" class="font-semibold text-brand-900 underline">OpenStreetMap</a> {{ __('contributors') }}
-                </p>
-            </div>
-        </footer>
+        {{-- The footer, shared with the logged-in pages --}}
+        @include('layouts.partials.footer')
     </body>
 </html>

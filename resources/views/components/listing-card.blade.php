@@ -16,23 +16,36 @@
     };
 @endphp
 
-<x-card {{ $attributes->merge(['class' => 'space-y-4 border-t-8 transition hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none '.$strip]) }}>
-    {{-- Issue #21: the first photo, if the listing has one. The alt text names the food. --}}
+{{-- overflow-hidden keeps the photo inside the card's rounded corners --}}
+<x-card {{ $attributes->merge(['class' => 'space-y-4 overflow-hidden border-t-8 transition-shadow hover:shadow-md motion-reduce:transition-none '.$strip]) }}>
+    {{-- Issue #21: the first photo, if the listing has one. The alt text names the food.
+         It goes right to the card's edges (the minus margins undo the card's padding). --}}
     @if ($listing->photos->isNotEmpty())
-        <img src="{{ route('listings.photos.show', [$listing, $listing->photos->first()]) }}"
-             alt="{{ $listing->photos->first()->altText() }}"
-             loading="lazy"
-             class="aspect-[16/9] w-full rounded-xl object-cover ring-1 ring-black/5">
+        <div class="relative -mx-5 -mt-5 sm:-mx-6 sm:-mt-6">
+            <img src="{{ route('listings.photos.show', [$listing, $listing->photos->first()]) }}"
+                 alt="{{ $listing->photos->first()->altText() }}"
+                 loading="lazy"
+                 class="aspect-[16/9] w-full bg-brand-50 object-cover">
+            {{-- If there's more than one photo, say how many on the photo --}}
+            @if ($listing->photos->count() > 1)
+                <span class="absolute bottom-3 end-3 rounded-full bg-white/95 px-3 py-1 text-sm font-bold text-gray-900 shadow-sm">
+                    {{ __(':count photos', ['count' => $listing->photos->count()]) }}
+                </span>
+            @endif
+        </div>
     @endif
 
-    {{-- A basket icon, then the title, which links to the listing's own page --}}
+    {{-- The title, which links to the listing's own page, and the status on "My listings".
+         With no photo, a basket icon sits next to the title instead. --}}
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div class="flex items-start gap-3">
-            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-800 ring-1 ring-brand-200">
-                <x-icon name="basket" class="h-5 w-5" />
-            </span>
-            <h3 class="pt-1.5 text-xl font-extrabold text-gray-900">
-                <a href="{{ route('listings.show', $listing) }}" class="text-brand-900 underline decoration-2 underline-offset-4 hover:text-brand-700">{{ $listing->title }}</a>
+            @if ($listing->photos->isEmpty())
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-800 ring-1 ring-brand-200">
+                    <x-icon name="basket" class="h-5 w-5" />
+                </span>
+            @endif
+            <h3 @class(['text-xl font-extrabold leading-snug text-gray-900', 'pt-1.5' => $listing->photos->isEmpty()])>
+                <a href="{{ route('listings.show', $listing) }}" class="rounded text-brand-900 underline decoration-brand-300 decoration-2 underline-offset-4 transition-colors hover:decoration-brand-800 motion-reduce:transition-none">{{ $listing->title }}</a>
             </h3>
         </div>
 
@@ -49,18 +62,22 @@
         @include('listings::partials.best-before-notice')
     @endif
 
-    {{-- Portions left, the date and (in search) the distance --}}
-    <div class="flex flex-wrap items-center gap-2">
-        <x-badge type="highlight">{{ trans_choice(':count portion left|:count portions left', $listing->portions) }}</x-badge>
+    {{-- The "food label": portions left, the date and (in search) the distance, in a dashed box
+         that looks a bit like the label on a pack of food --}}
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border-2 border-dashed border-accent-300 bg-accent-50/60 px-4 py-3">
+        <p class="text-lg font-extrabold text-accent-900">{{ trans_choice(':count portion left|:count portions left', $listing->portions) }}</p>
         <x-badge type="date" :value="$listing->date_type->value">{{ $listing->date_type->label() }} {{ $listing->food_date->format('j F Y') }}</x-badge>
         @if ($showDistance)
-            <span class="text-base font-semibold text-gray-800">{{ __('About :km km', ['km' => number_format($listing->distance_m / 1000, 1)]) }}</span>
+            <span class="inline-flex items-center gap-1 text-base font-semibold text-gray-800">
+                <x-icon name="map-pin" class="h-4 w-4" />
+                {{ __('About :km km', ['km' => number_format($listing->distance_m / 1000, 1)]) }}
+            </span>
         @endif
     </div>
 
     {{-- Allergens and diets. Each row starts with words like "Allergens:", so the badges
          don't rely on colour. Unknown allergens already have the red warning above. --}}
-    <dl class="space-y-3 border-t border-gray-100 pt-4 text-base">
+    <dl class="space-y-3 text-base">
         <div class="flex flex-wrap items-center gap-2">
             <dt class="font-bold text-gray-800">{{ __('Allergens') }}:</dt>
             <dd class="flex flex-wrap gap-2">
