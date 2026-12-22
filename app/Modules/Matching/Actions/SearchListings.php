@@ -2,6 +2,7 @@
 
 namespace App\Modules\Matching\Actions;
 
+use App\Models\User;
 use App\Modules\Listings\Enums\AllergenStatus;
 use App\Modules\Listings\Enums\DateType;
 use App\Modules\Listings\Enums\ListingStatus;
@@ -101,6 +102,9 @@ class SearchListings
 
             // Step 2: hide withdrawn listings.
             ->where('status', ListingStatus::Active->value)
+
+            // Issue #12: hide listings from suspended donors, until the suspension is lifted.
+            ->whereNotIn('user_id', User::suspendedIds())
 
             // Issue #8: hide listings with no portions left (all reserved).
             ->where('portions', '>', 0)

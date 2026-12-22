@@ -19,16 +19,20 @@ enum AuditAction: string
     // A moderator suspended the person who posted a reported item.
     case UserSuspended = 'user_suspended';
 
+    // An admin lifted someone's suspension.
+    case SuspensionLifted = 'suspension_lifted';
+
     // The words shown on the audit log page.
     public function label(): string
     {
         return match ($this) {
             self::RoleChanged => 'Changed role',
             self::ReportsDismissed => 'Dismissed reports',
-            self::ListingWithdrawn => 'Withdrew listing',
+            self::ListingWithdrawn => 'Removed listing',
             self::PhotoDeleted => 'Deleted photo',
-            self::RequestClosed => 'Closed request',
+            self::RequestClosed => 'Removed request',
             self::UserSuspended => 'Suspended user',
+            self::SuspensionLifted => 'Lifted suspension',
         };
     }
 }

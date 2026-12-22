@@ -18,15 +18,17 @@ class FoodRequestPolicy
     }
 
     // Issue #12: can this person see this request (to report it or block the person who asked)?
-    // The person who asked always can. Anyone else only while it's open, and not if
-    // either of them has blocked the other.
+    // The person who asked always can. Anyone else only while it's open, not if either
+    // of them has blocked the other, and not while the person who asked is suspended.
     public function view(User $user, FoodRequest $foodRequest): bool
     {
         if ($foodRequest->isOwnedBy($user)) {
             return true;
         }
 
-        return $foodRequest->isOpen() && ! Block::between($user, $foodRequest->user_id);
+        return $foodRequest->isOpen()
+            && ! Block::between($user, $foodRequest->user_id)
+            && ! $foodRequest->requester->isSuspended();
     }
 
     // Only the person who asked can close it, and only while it's open.

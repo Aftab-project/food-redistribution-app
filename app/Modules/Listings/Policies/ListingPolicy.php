@@ -30,10 +30,11 @@ class ListingPolicy
         }
 
         // Anyone else only if it's still up and not past its use-by date.
-        // Issue #12: and not if either of them has blocked the other.
+        // Issue #12: and not if either of them has blocked the other, or the donor is suspended.
         return $listing->isActive()
             && ! $listing->isPastUseBy()
-            && ! Block::between($user, $listing->user_id);
+            && ! Block::between($user, $listing->user_id)
+            && ! $listing->donor->isSuspended();
     }
 
     // Can this person edit the listing? Only the donor, and only while it's still up.

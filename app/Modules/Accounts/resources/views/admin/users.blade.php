@@ -20,7 +20,9 @@
                     <tr class="border-b-2 border-brand-100">
                         <th scope="col" class="py-3 pe-4 font-extrabold text-gray-900">{{ __('Name') }}</th>
                         <th scope="col" class="py-3 pe-4 font-extrabold text-gray-900">{{ __('Email') }}</th>
-                        <th scope="col" class="py-3 font-extrabold text-gray-900">{{ __('Role') }}</th>
+                        <th scope="col" class="py-3 pe-4 font-extrabold text-gray-900">{{ __('Role') }}</th>
+                        {{-- Issue #12: whether they're suspended --}}
+                        <th scope="col" class="py-3 font-extrabold text-gray-900">{{ __('Account') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -52,6 +54,24 @@
                                 @else
                                     {{ $account->role->label() }}
                                 @endcan
+                            </td>
+                            {{-- Issue #12: "Suspended" with a button to lift it, or "Active" --}}
+                            <td class="py-3">
+                                @if ($account->isSuspended())
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <x-badge type="status" value="suspended">{{ __('Suspended') }}</x-badge>
+                                        @can('liftSuspension', $account)
+                                            <form method="post" action="{{ route('admin.users.lift-suspension', $account) }}">
+                                                @csrf
+                                                @method('delete')
+                                                {{-- The hidden words tell screen reader users whose suspension this lifts --}}
+                                                <x-button variant="secondary">{{ __('Lift suspension') }}<span class="sr-only"> {{ __('for :name', ['name' => $account->name]) }}</span></x-button>
+                                            </form>
+                                        @endcan
+                                    </div>
+                                @else
+                                    {{ __('Active') }}
+                                @endif
                             </td>
                         </tr>
                     @endforeach

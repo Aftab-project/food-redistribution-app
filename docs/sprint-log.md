@@ -10,8 +10,8 @@
 | Sprint 1 | Jan 2027 | Accounts and listings | Done |
 | Sprint 2 | Jan 2027 | Listings, search and map | Done |
 | Sprint 3 | Feb 2027 | Reservations and scheduler | Done |
-| Sprint 4 | Feb 2027 | Notifications and request board | In progress |
-| Sprint 5 | Mar 2027 | Moderation and AI assistant | Not started |
+| Sprint 4 | Feb 2027 | Notifications and request board | Done |
+| Sprint 5 | Mar 2027 | Moderation and AI assistant | In progress |
 | Sprint 6 | Mar 2027 | Fallback recipe finder and evaluation tools | Not started |
 
 ---
@@ -166,7 +166,6 @@
 - #20 Restyle UI with shared components: new home page in place of the Laravel welcome page, deep green and amber look on a warm off-white background with the Nunito font from Bunny Fonts, shared Blade components (button, card, input, label, badge, alert, empty state, listing card) used on every page, restyled Laravel pagination, app name taken from APP_NAME, visible focus outline, 44px tap targets and text with every colour; only views and styling changed (all 302 Pest tests pass).
 - #21 Photos on listings: donors can add up to 3 optional photos (JPEG, PNG or WebP, 5 MB each) when listing or editing food and remove them when editing; each photo is re-saved as a JPEG with GD (removing hidden data like GPS location, turned upright, shrunk to 1600 px), stored privately and only served to people ListingPolicy::view allows; shown on the listing page and cards with an optional alt text per photo (the title if empty), linked in the data export and deleted with the account (Pest tests pass).
 - #11 Community request board: logged-in users post a request (short title, optional dietary tags, postcode looked up with postcodes.io, 1/2/5/10 km radius, end date up to 14 days away), limited to 5 a day; a Requests board shows open requests near a postcode, newest first, by area only (e.g. "SW1A"), and people can close or delete their own; each new listing is matched against open requests (inside the request's radius with PostGIS, every title word in the listing's title or description ignoring case and short common words, every dietary tag on the listing) and each requester is notified once with a link, never the donor; the scheduler closes requests after their end date; requests are in the data export and deleted with the account (Pest tests pass).
-- #12 Moderation, blocking and audit log: logged-in users report a listing, a listing photo or a request with a reason (unsafe food, wrong allergen information, inappropriate, spam, other) and an optional note, once per item and at most 10 a day; users block someone from a listing, a request or a reservation on their food, which hides each other's listings (search and listing page) and requests both ways, stops reservations and request-match notifications between them, and blocks can be seen and undone on a Blocked people page; a moderation queue for moderators and admins groups open reports by item with the count, reasons and notes, with dismiss, remove (withdraw the listing through WithdrawListing, close the request or delete the photo) and suspend; suspended users can't log in and are logged out on their next click; every moderator and admin action, including role changes, goes in an audit log only admins can view, which a database trigger stops anyone editing or deleting, kept after account deletion as "deleted user"; reports and blocks are in the data export and deleted with the account (all 437 Pest tests pass).
 
 ### What went well
 
@@ -183,3 +182,36 @@
 ### Supervisor feedback
 
 - 
+
+---
+
+## Sprint 5
+
+**Dates:** 
+**Sprint goal:** Moderation and AI assistant
+
+### What I planned
+
+- 
+
+### What I finished
+
+- #12 Moderation, blocking and audit log: logged-in users report a listing, a listing photo or a request with a reason (unsafe food, wrong allergen information, inappropriate, spam, other) and an optional note, once per item and at most 10 a day; users block someone from a listing, a request or a reservation on their food, which hides each other's listings (search and listing page) and requests both ways, stops reservations and request-match notifications between them, and blocks can be seen and undone on a Blocked people page; a moderation queue for moderators and admins groups open reports by item with the count, reasons and notes, with dismiss, remove (withdraw the listing through WithdrawListing, close the request or delete the photo) and suspend; suspended users can't log in and are logged out on their next click; every moderator and admin action, including role changes, goes in an audit log only admins can view, which a database trigger stops anyone editing or deleting, kept after account deletion as "deleted user"; reports and blocks are in the data export and deleted with the account (all 437 Pest tests pass).
+- #12 Moderation fixes: admins can lift a suspension from Manage users (recorded in the audit log); while someone is suspended their active listings and open requests are hidden from everyone else (search, listing page, reserving, the board and request matching) and come back when it's lifted, and the Pending and Confirmed reservations on their food are cancelled through ChangeReservationStatus; a listing or request removed by a moderator is marked Removed, the owner is notified with the reasons it was reported for, and their pages say a moderator removed it instead of "You withdrew this listing" (Pest tests pass).
+
+### What went well
+
+- 
+
+### What didn't go well
+
+- 
+
+### What I'll change next sprint
+
+- 
+
+### Supervisor feedback
+
+- 
+

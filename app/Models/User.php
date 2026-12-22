@@ -14,6 +14,7 @@ use App\Modules\Reservations\Models\Reservation;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -119,6 +120,13 @@ class User extends Authenticatable
     public function isSuspended(): bool
     {
         return $this->suspended_at !== null;
+    }
+
+    // Issue #12: a query for the ids of everyone who is suspended. Search, the Requests board
+    // and request matching use it to hide their listings and requests until it's lifted.
+    public static function suspendedIds(): Builder
+    {
+        return self::query()->whereNotNull('suspended_at')->select('id');
     }
 
     // Is this person an admin? Yes or no.

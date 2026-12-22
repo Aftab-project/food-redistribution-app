@@ -8,11 +8,13 @@ use App\Modules\Moderation\Enums\AuditAction;
 use App\Modules\Moderation\Enums\ReportStatus;
 use App\Modules\Moderation\Models\AuditLog;
 use App\Modules\Moderation\Models\Report;
+use App\Modules\Moderation\Notifications\ItemRemovedByModerator;
 use App\Modules\Requests\Enums\FoodRequestStatus;
 use App\Modules\Requests\Models\FoodRequest;
 use App\Modules\Reservations\Enums\ReservationStatus;
 use App\Modules\Reservations\Models\Reservation;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 
 // Issue #12: the moderation queue (moderators and admins only), its three buttons
@@ -138,8 +140,8 @@ it('does not act on a report twice', function () {
 
 // --- Remove the item ---
 
-// Removing a listing withdraws it and cancels its open reservations through the usual code.
-it('withdraws a reported listing and cancels its reservations', function () {
+// Removing a listing takes it down as Removed and cancels its open reservations through the usual code.
+it('removes a reported listing and cancels its reservations', function () {
     $listing = Listing::factory()->create();
     $pending = Reservation::factory()->create(['listing_id' => $listing->id, 'portions' => 1]);
     $confirmed = Reservation::factory()->status(ReservationStatus::Confirmed)->create(['listing_id' => $listing->id, 'portions' => 2]);
@@ -148,7 +150,7 @@ it('withdraws a reported listing and cancels its reservations', function () {
     $this->actingAs($this->moderator)->patch(route('moderation.remove', $report))
         ->assertRedirect(route('moderation.queue'));
 
-    expect($listing->fresh()->status)->toBe(ListingStatus::Withdrawn)
+    expect($listing->fresh()->status)->toBe(ListingStatus::Removed)
         ->and($pending->fresh()->status)->toBe(ReservationStatus::Cancelled)
         ->and($confirmed->fresh()->status)->toBe(ReservationStatus::Cancelled)
         ->and($report->fresh()->status)->toBe(ReportStatus::Actioned);
@@ -160,14 +162,14 @@ it('withdraws a reported listing and cancels its reservations', function () {
         ->and($entry->details['item'])->toBe('Tins of chickpeas');
 });
 
-// Removing a request closes it.
-it('closes a reported request', function () {
+// Removing a request takes it down as Removed, so it leaves the board.
+it('removes a reported request', function () {
     $foodRequest = FoodRequest::factory()->create();
     $report = reportAbout($foodRequest);
 
     $this->actingAs($this->moderator)->patch(route('moderation.remove', $report));
 
-    expect($foodRequest->fresh()->status)->toBe(FoodRequestStatus::Closed)
+    expect($foodRequest->fresh()->status)->toBe(FoodRequestStatus::Removed)
         ->and($report->fresh()->status)->toBe(ReportStatus::Actioned);
 
     $entry = AuditLog::sole();
@@ -287,4 +289,54 @@ it('has the policies refuse suspended users too', function () {
         ->and($user->can('create', [Reservation::class, $listing]))->toBeFalse()
         ->and($user->can('create', [Report::class, $listing]))->toBeFalse()
         ->and($user->can('create', FoodRequest::class))->toBeFalse();
+});
+
+// --- Telling the owner ---
+
+// The donor is told a moderator removed their listing, with the reasons it was reported for.
+it('tells the donor a moderator removed their listing, and why', function () {
+    Notification::fake();
+    $listing = Listing::factory()->create();
+    $report = reportAbout($listing, 'unsafe_food');
+    reportAbout($listing, 'wrong_allergens');
+    reportAbout($listing, 'unsafe_food');
+
+    $this->actingAs($this->moderator)->patch(route('moderation.remove', $report));
+
+    Notification::assertSentTo($listing->donor, ItemRemovedByModerator::class, fn ($notification) => $notification->message
+        === 'A moderator removed your listing "Tins of chickpeas" because it was reported for: Unsafe food, Wrong allergen information.'
+        && $notification->url === route('listings.show', $listing, absolute: false));
+});
+
+// The person who asked is told a moderator removed their request, with the reason.
+it('tells the requester a moderator removed their request, and why', function () {
+    Notification::fake();
+    $foodRequest = FoodRequest::factory()->create(['title' => 'Cheap phones']);
+
+    $this->actingAs($this->moderator)->patch(route('moderation.remove', reportAbout($foodRequest, 'spam')));
+
+    Notification::assertSentTo($foodRequest->requester, ItemRemovedByModerator::class, fn ($notification) => $notification->message
+        === 'A moderator removed your request "Cheap phones" because it was reported for: Spam.');
+});
+
+// The donor's listing page and the board say a moderator removed it, not "You withdrew this listing".
+it('shows the owner that a moderator removed it', function () {
+    $listing = Listing::factory()->create();
+    $foodRequest = FoodRequest::factory()->create(['user_id' => $listing->user_id]);
+    $this->actingAs($this->moderator)->patch(route('moderation.remove', reportAbout($listing)));
+    $this->actingAs($this->moderator)->patch(route('moderation.remove', reportAbout($foodRequest)));
+
+    $this->actingAs($listing->donor)->get(route('listings.show', $listing))
+        ->assertSee('A moderator removed this listing after it was reported.')
+        ->assertDontSee('You withdrew this listing');
+    $this->actingAs($listing->donor)->get(route('listings.mine'))->assertSee('Removed by a moderator');
+    $this->actingAs($listing->donor)->get(route('requests.index'))->assertSee('Removed by a moderator');
+});
+
+// The donor's own withdraw button still says they withdrew it.
+it('still says "You withdrew this listing" when the donor withdraws it', function () {
+    $listing = Listing::factory()->create();
+    $this->actingAs($listing->donor)->patch(route('listings.withdraw', $listing));
+
+    $this->actingAs($listing->donor)->get(route('listings.show', $listing))->assertSee('You withdrew this listing');
 });

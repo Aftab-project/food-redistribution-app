@@ -15,7 +15,7 @@ class ReservationPolicy
     // Can this person reserve portions of this listing?
     // Not their own listing, not a withdrawn one, not use-by food past its date,
     // and only while some portions are left.
-    // Issue #12: not if they're suspended, or if either of them has blocked the other.
+    // Issue #12: not if they or the donor are suspended, or if either of them has blocked the other.
     public function create(User $user, Listing $listing): bool
     {
         return ! $listing->isOwnedBy($user)
@@ -23,6 +23,7 @@ class ReservationPolicy
             && ! $listing->isPastUseBy()
             && $listing->portions > 0
             && ! $user->isSuspended()
+            && ! $listing->donor->isSuspended()
             && ! Block::between($user, $listing->user_id);
     }
 

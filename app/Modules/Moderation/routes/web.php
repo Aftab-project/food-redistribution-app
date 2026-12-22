@@ -4,6 +4,7 @@ use App\Modules\Moderation\Http\Controllers\AuditLogController;
 use App\Modules\Moderation\Http\Controllers\BlockController;
 use App\Modules\Moderation\Http\Controllers\ModerationQueueController;
 use App\Modules\Moderation\Http\Controllers\ReportController;
+use App\Modules\Moderation\Http\Controllers\SuspensionController;
 use Illuminate\Support\Facades\Route;
 
 // Issue #12: reports, blocks, the moderation queue and the audit log. Every route needs
@@ -37,6 +38,9 @@ Route::middleware('auth')->group(function () {
     Route::patch('/moderation/reports/{report}/dismiss', [ModerationQueueController::class, 'dismiss'])->name('moderation.dismiss');
     Route::patch('/moderation/reports/{report}/remove', [ModerationQueueController::class, 'remove'])->name('moderation.remove');
     Route::patch('/moderation/reports/{report}/suspend', [ModerationQueueController::class, 'suspend'])->name('moderation.suspend');
+
+    // Lifting someone's suspension, from the "Manage users" page (admins only).
+    Route::delete('/admin/users/{user}/suspension', [SuspensionController::class, 'destroy'])->name('admin.users.lift-suspension');
 
     // The audit log (admins only).
     Route::get('/admin/audit-log', [AuditLogController::class, 'index'])->name('admin.audit-log');

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Requests\Actions;
 
+use App\Models\User;
 use App\Modules\Listings\Models\Listing;
 use App\Modules\Moderation\Models\Block;
 use App\Modules\Requests\Enums\FoodRequestStatus;
@@ -29,6 +30,8 @@ class NotifyMatchingRequesters
             ->where('user_id', '!=', $listing->user_id)
             // Issue #12: leave out requests from people the donor has blocked, or who have blocked the donor.
             ->whereNotIn('user_id', Block::idsHiddenFrom($listing->donor))
+            // Issue #12: suspended people's requests are hidden, so they aren't matched either.
+            ->whereNotIn('user_id', User::suspendedIds())
             ->whereRaw(
                 'ST_DWithin(location, (SELECT location FROM listings WHERE id = ?), radius_km * 1000)',
                 [$listing->id],

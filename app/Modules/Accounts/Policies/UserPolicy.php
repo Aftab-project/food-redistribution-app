@@ -28,6 +28,12 @@ class UserPolicy
         return $user->isAdmin() && ! $user->is($account);
     }
 
+    // Issue #12: only admins can lift a suspension, and only for someone who is suspended.
+    public function liftSuspension(User $user, User $account): bool
+    {
+        return $user->isAdmin() && $account->isSuspended();
+    }
+
     /**
      * Food business users can edit their own business profile.
      */

@@ -11,12 +11,16 @@ enum ListingStatus: string
     // The donor took it down. Only the donor can still see it.
     case Withdrawn = 'withdrawn';
 
+    // Issue #12: a moderator took it down after it was reported. Only the donor can still see it.
+    case Removed = 'removed';
+
     // The name shown on the "My listings" page.
     public function label(): string
     {
         return match ($this) {
             self::Active => 'Active',
             self::Withdrawn => 'Withdrawn',
+            self::Removed => 'Removed by a moderator',
         };
     }
 }

@@ -14,11 +14,16 @@
         @endif
 
         {{-- If it's been withdrawn (only the donor can still see it) --}}
-        @unless ($listing->isActive())
+        {{-- Issue #12: if a moderator removed it, say that instead --}}
+        @if ($listing->status === App\Modules\Listings\Enums\ListingStatus::Removed)
+            <x-alert type="warning">
+                <p class="font-bold">{{ __('A moderator removed this listing after it was reported. Other people can\'t see it.') }}</p>
+            </x-alert>
+        @elseif (! $listing->isActive())
             <x-alert type="warning">
                 <p class="font-bold">{{ __('You withdrew this listing. Other people can\'t see it.') }}</p>
             </x-alert>
-        @endunless
+        @endif
 
         {{-- The warnings go first so nobody misses them --}}
         @if ($listing->hasUnknownAllergens())

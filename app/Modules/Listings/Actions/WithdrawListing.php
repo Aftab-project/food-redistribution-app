@@ -18,12 +18,13 @@ class WithdrawListing
     // Issue #8: I need the action that changes a reservation's state, to cancel them.
     public function __construct(private ChangeReservationStatus $changeStatus) {}
 
-    public function handle(Listing $listing): void
+    // Issue #12: $status is Withdrawn when the donor takes it down, or Removed when a moderator does.
+    public function handle(Listing $listing, ListingStatus $status = ListingStatus::Withdrawn): void
     {
         // Issue #8: do it all in one transaction, so it either all happens or none of it does.
-        DB::transaction(function () use ($listing) {
-            // Mark it as withdrawn and save.
-            $listing->status = ListingStatus::Withdrawn;
+        DB::transaction(function () use ($listing, $status) {
+            // Mark it as withdrawn (or removed) and save.
+            $listing->status = $status;
             $listing->save();
 
             // Issue #8: find the reservations that are still waiting or confirmed.

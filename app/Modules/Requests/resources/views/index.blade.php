@@ -34,8 +34,15 @@
 
                     <div class="flex flex-wrap items-center gap-3">
                         {{-- Open or closed, in words as well as colour --}}
+                        {{-- Issue #12: or "Removed by a moderator" if a moderator took it down --}}
                         <x-badge type="status" :value="$foodRequest->isOpen() ? 'active' : 'closed'">
-                            {{ $foodRequest->isOpen() ? __('Open') : __('Closed') }}
+                            @if ($foodRequest->isOpen())
+                                {{ __('Open') }}
+                            @elseif ($foodRequest->status === App\Modules\Requests\Enums\FoodRequestStatus::Removed)
+                                {{ __('Removed by a moderator') }}
+                            @else
+                                {{ __('Closed') }}
+                            @endif
                         </x-badge>
 
                         @can('close', $foodRequest)
