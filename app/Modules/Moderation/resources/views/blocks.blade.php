@@ -12,15 +12,20 @@
             <x-alert type="success">{{ __('Unblocked.') }}</x-alert>
         @endif
 
-        <p class="text-base text-gray-800">
+        <p class="max-w-prose text-base text-gray-800">
             {{ __('When you block someone, neither of you sees the other\'s listings or requests, neither of you can reserve the other\'s food, and you won\'t be told about each other\'s food or requests.') }}
         </p>
 
         @forelse ($blocks as $block)
             <x-card class="flex flex-wrap items-center justify-between gap-3">
-                <div>
+                <div class="flex items-start gap-3">
+                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-700">
+                        <x-icon name="user" class="h-5 w-5" />
+                    </span>
+                    <div>
                     <p class="text-base font-bold text-gray-900">{{ __('Blocked from') }} {{ $block->blocked_from }}</p>
                     <p class="text-sm text-gray-700">{{ __('On :date', ['date' => $block->created_at->format('j F Y')]) }}</p>
+                    </div>
                 </div>
 
                 <form method="post" action="{{ route('blocks.destroy', $block) }}">
@@ -31,7 +36,7 @@
                 </form>
             </x-card>
         @empty
-            <x-empty-state>{{ __('You haven\'t blocked anyone.') }}</x-empty-state>
+            <x-empty-state compact>{{ __('You haven\'t blocked anyone.') }}</x-empty-state>
         @endforelse
     </div>
 </x-app-layout>

@@ -406,3 +406,32 @@ Keep moderation in its own module, check every action with policies, and make th
 - app/Modules/Moderation (Actions, Models, Policies, Http/Middleware/EnsureUserIsNotSuspended.php, the moderation migration with the audit_logs trigger)
 - app/Modules/Moderation/Tests (ReportingTest.php, BlockingTest.php, ModerationQueueTest.php, AuditLogTest.php: 78 tests)
 - Commit "Moderation, blocking and audit log #12"
+
+## 2026-12-22, #22: UI polish with frontend-design skill
+
+**What was found**
+
+- The shared components were already used on every page, so most of the polish went into them: buttons (pressed state, a ghost style for small extra actions like Report, and a large size for the main action), cards (an optional heading and description), status badges (a small shape next to the words, like a clock for Pending), alerts (an action slot), empty states (a hint line and a compact version) and form boxes.
+- Form box borders were Tailwind gray-300, about 1.5:1 against white, which is below the 3:1 WCAG 2.2 needs for the edges of inputs (1.4.11). They are now gray-500, about 4.8:1, and turn red when aria-invalid is set.
+- Long forms (list food, edit listing, ask for food, search) are split into titled sections with a one-line hint each, using a new form section component. Hints are linked to their boxes with aria-describedby, so screen readers read them out.
+- Tick boxes and radio buttons for allergens, diets and distances are shown as bordered chips that turn green when ticked. The real tick box still shows, so the meaning doesn't rely on colour.
+- The listing page shows the first photo large with the others underneath, and puts the portions, the date, the Reserve form and the buttons in a side panel on big screens. The search page shows the map beside the results on big screens.
+- I didn't add a sticky save bar on phones, because it could cover the focused box and fail WCAG 2.2 "Focus not obscured" (2.4.11).
+
+**What it shows**
+
+Putting the styling in shared Blade components meant one change improved every page, and the existing Pest tests could check that nothing the user reads or does had changed.
+
+**What to say in the report**
+
+The UI work covered views, Tailwind and SVG only, with no changes to logic, routes or tests. Limitations: there were no automated accessibility or screenshot checks (Playwright isn't set up yet, see #15), so contrast was checked by hand against the Tailwind colour values.
+
+**Conclusion**
+
+Keep page styling in the shared components, and check new colours against WCAG 2.2 AA before using them.
+
+**Evidence**
+
+- resources/views/components (button, card, badge, alert, empty-state, input, label, hint, form-section, listing-card)
+- app/Modules/Listings/resources/views/partials/form.blade.php, app/Modules/Listings/resources/views/show.blade.php, app/Modules/Matching/resources/views/search.blade.php
+- Commits "UI polish part 1" and "UI polish part 2" (all 449 Pest tests pass)

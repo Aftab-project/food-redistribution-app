@@ -1,20 +1,27 @@
 {{-- Issue #6: the listing form, shared by the "List food" and "Edit listing" pages.
      $listing is empty on the "List food" page and filled in on the edit page.
-     old() puts back what they typed if the form is sent back with an error. --}}
+     old() puts back what they typed if the form is sent back with an error.
+     The form is split into sections (about the food, date and allergens, photos, pickup and,
+     for individuals, the confirmation), so it doesn't feel like one long list. --}}
 @csrf
+
+<x-form-section :heading="__('About the food')" :hint="__('What it is and how much there is.')">
 
 {{-- Title --}}
 <div>
     <x-label for="title" :value="__('Title')" />
     <x-input id="title" name="title" type="text" class="mt-1 w-full" maxlength="100" required
+                  aria-describedby="title-hint"
                   :value="old('title', $listing?->title)" />
+    <x-hint id="title-hint">{{ __('Keep it short, like "4 tins of chickpeas" or "Bag of apples".') }}</x-hint>
     <x-input-error :messages="$errors->get('title')" class="mt-2" />
 </div>
 
 {{-- Description --}}
 <div>
     <x-label for="description" :value="__('Description')" />
-    <x-textarea id="description" name="description" rows="4" maxlength="2000" required class="mt-1">{{ old('description', $listing?->description) }}</x-textarea>
+    <x-textarea id="description" name="description" rows="4" maxlength="2000" required class="mt-1" aria-describedby="description-hint">{{ old('description', $listing?->description) }}</x-textarea>
+    <x-hint id="description-hint">{{ __('Say how it\'s packed and anything else people should know.') }}</x-hint>
     <x-input-error :messages="$errors->get('description')" class="mt-2" />
 </div>
 
@@ -22,10 +29,15 @@
 <div>
     <x-label for="portions" :value="__('Number of portions')" />
     <x-input id="portions" name="portions" type="number" min="1" max="1000" class="mt-1 w-32" required
+                  aria-describedby="portions-hint"
                   :value="old('portions', $listing?->portions)" />
+    <x-hint id="portions-hint">{{ __('People reserve one or more portions, so split it into the amounts you\'d give out.') }}</x-hint>
     <x-input-error :messages="$errors->get('portions')" class="mt-2" />
 </div>
 
+</x-form-section>
+
+<x-form-section :heading="__('Date and allergens')" :hint="__('Copy these from the pack, so people can choose safely.')">
 {{-- Date type: use-by or best-before. Grouped so screen readers know they go together. --}}
 <fieldset>
     <legend class="block text-base font-bold text-gray-900">{{ __('Which date is on the food?') }}</legend>
@@ -45,8 +57,9 @@
 <div>
     <x-label for="food_date" :value="__('Date on the food')" />
     <x-input id="food_date" name="food_date" type="date" class="mt-1" required
+                  aria-describedby="food-date-hint"
                   :value="old('food_date', $listing?->food_date?->format('Y-m-d'))" />
-    <p class="mt-1 text-sm text-gray-700">{{ __('Food past its use-by date can\'t be listed. Food past its best-before date can, and we\'ll show a notice.') }}</p>
+    <x-hint id="food-date-hint">{{ __('Food past its use-by date can\'t be listed. Food past its best-before date can, and we\'ll show a notice.') }}</x-hint>
     <x-input-error :messages="$errors->get('food_date')" class="mt-2" />
 </div>
 
@@ -69,9 +82,9 @@
     {{-- The 14 allergen groups. Only shown for "It contains some". --}}
     <div x-show="status === 'contains'" class="mt-3">
         <p class="text-base text-gray-800">{{ __('Tick every allergen it contains:') }}</p>
-        <div class="mt-1 grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+        <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
             @foreach ($allergens as $allergen)
-                <x-label inline for="allergen_{{ $allergen->value }}">
+                <x-label inline chip for="allergen_{{ $allergen->value }}">
                     {{-- :disabled stops hidden boxes being sent if they switch to another option.
                          It has two colons here because a single colon on a Blade component means PHP;
                          Blade turns "::disabled" into Alpine's ":disabled". --}}
@@ -97,9 +110,9 @@
 {{-- Dietary tags (optional) --}}
 <fieldset>
     <legend class="block text-base font-bold text-gray-900">{{ __('Dietary tags (optional)') }}</legend>
-    <div class="mt-1 flex flex-wrap gap-x-6">
+    <div class="mt-2 flex flex-wrap gap-2">
         @foreach ($dietaryTags as $tag)
-            <x-label inline for="dietary_{{ $tag->value }}">
+            <x-label inline chip for="dietary_{{ $tag->value }}">
                 <x-checkbox id="dietary_{{ $tag->value }}" name="dietary_tags[]" value="{{ $tag->value }}"
                             :checked="in_array($tag->value, old('dietary_tags', $listing?->dietary_tags ?? []))" />
                 <span>{{ $tag->label() }}</span>
@@ -109,6 +122,9 @@
     <x-input-error :messages="$errors->get('dietary_tags.*')" class="mt-2" />
 </fieldset>
 
+</x-form-section>
+
+<x-form-section :heading="__('Pickup')" :hint="__('When and where people can collect it.')">
 {{-- Pickup window: start and end --}}
 <fieldset>
     <legend class="block text-base font-bold text-gray-900">{{ __('Pickup window') }}</legend>
@@ -128,12 +144,37 @@
     </div>
 </fieldset>
 
+{{-- Postcode --}}
+<div>
+    <x-label for="postcode" :value="__('Postcode')" />
+    <x-input id="postcode" name="postcode" type="text" class="mt-1 w-40" maxlength="10" required autocomplete="postal-code" aria-describedby="postcode-hint"
+                  :value="old('postcode', $listing?->postcode)" />
+    <x-hint id="postcode-hint">{{ __('People can see your postcode area on the listing.') }}</x-hint>
+    <x-input-error :messages="$errors->get('postcode')" class="mt-2" />
+</div>
+
+{{-- The exact pickup address. Kept private. --}}
+<div>
+    <x-label for="pickup_address" :value="__('Exact pickup address')" />
+    <x-input id="pickup_address" name="pickup_address" type="text" class="mt-1 w-full" maxlength="255" required autocomplete="street-address" aria-describedby="address-hint"
+                  :value="old('pickup_address', $listing?->pickup_address)" />
+    <x-hint id="address-hint" class="flex items-center gap-1">
+        <x-icon name="shield-check" class="h-4 w-4 shrink-0" />
+        {{ __('This stays private. Only the person whose reservation you confirm will see it.') }}
+    </x-hint>
+    <x-input-error :messages="$errors->get('pickup_address')" class="mt-2" />
+</div>
+
+</x-form-section>
+
+<x-form-section :heading="__('Photos')" :hint="__('Optional, but photos help people see what they\'re getting.')">
 {{-- Issue #21: photos (optional, up to 3). On the edit page the saved photos show first,
      each with its description and a "Remove this photo" tick box. Then there's one box for
      each photo they can still add, each with an optional description for screen readers. --}}
 @php($savedCount = $listing?->photos->count() ?? 0)
 <fieldset>
-    <legend class="block text-base font-bold text-gray-900">{{ __('Photos (optional)') }}</legend>
+    {{-- The section heading already says "Photos", so the legend is for screen readers only --}}
+    <legend class="sr-only">{{ __('Photos (optional)') }}</legend>
     <p id="photos-help" class="mt-1 text-sm text-gray-700">
         {{ __('Add up to 3 photos of the food, like the pack, the date and the allergen label. JPEG, PNG or WebP, up to 5 MB each. Don\'t show people\'s faces or your address.') }}
     </p>
@@ -193,28 +234,12 @@
     <x-input-error :messages="$errors->get('photos')" class="mt-2" />
     <x-input-error :messages="$errors->get('remove_photos.*')" class="mt-2" />
 </fieldset>
-
-{{-- Postcode --}}
-<div>
-    <x-label for="postcode" :value="__('Postcode')" />
-    <x-input id="postcode" name="postcode" type="text" class="mt-1 w-40" maxlength="10" required autocomplete="postal-code"
-                  :value="old('postcode', $listing?->postcode)" />
-    <p class="mt-1 text-sm text-gray-700">{{ __('People can see your postcode area on the listing.') }}</p>
-    <x-input-error :messages="$errors->get('postcode')" class="mt-2" />
-</div>
-
-{{-- The exact pickup address. Kept private. --}}
-<div>
-    <x-label for="pickup_address" :value="__('Exact pickup address')" />
-    <x-input id="pickup_address" name="pickup_address" type="text" class="mt-1 w-full" maxlength="255" required autocomplete="street-address"
-                  :value="old('pickup_address', $listing?->pickup_address)" />
-    <p class="mt-1 text-sm text-gray-700">{{ __('This stays private. Only the person whose reservation you confirm will see it.') }}</p>
-    <x-input-error :messages="$errors->get('pickup_address')" class="mt-2" />
-</div>
+</x-form-section>
 
 {{-- The declaration. Only individuals see it; food businesses don't need it. --}}
 @if (auth()->user()->role === App\Modules\Accounts\Enums\Role::Individual)
-    <div class="rounded-xl bg-brand-50 p-4">
+<x-form-section :heading="__('Confirm')" :hint="__('Individuals can only share sealed packs and whole raw produce.')">
+    <div class="rounded-xl border-2 border-brand-200 bg-brand-50 p-4">
         <x-label inline for="sealed_declaration">
             <x-checkbox id="sealed_declaration" name="sealed_declaration" value="1" required />
             <span>
@@ -223,4 +248,5 @@
         </x-label>
         <x-input-error :messages="$errors->get('sealed_declaration')" class="mt-2" />
     </div>
+</x-form-section>
 @endif

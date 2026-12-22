@@ -2,7 +2,7 @@
      Only the area (the first part of the postcode) is shown. --}}
 <h3 class="text-xl font-extrabold text-gray-900">{{ $foodRequest->title }}</h3>
 
-<dl class="mt-2 grid gap-1 text-base text-gray-800 sm:grid-cols-3">
+<dl class="mt-2 grid gap-1 text-base text-gray-800 sm:grid-cols-3 sm:gap-4">
     <div>
         <dt class="inline font-bold">{{ __('Area:') }}</dt>
         <dd class="inline">{{ $foodRequest->area() }}, {{ __('within :km km', ['km' => $foodRequest->radius_km]) }}</dd>

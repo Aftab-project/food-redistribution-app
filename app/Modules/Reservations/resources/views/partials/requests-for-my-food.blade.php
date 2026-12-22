@@ -12,12 +12,13 @@
                 {{-- The status as a badge with the words in it --}}
                 <x-badge type="status" :value="$reservation->status->value">{{ $reservation->status->label() }}</x-badge>
             </div>
-            <p class="text-base text-gray-800">
+            <p class="flex items-center gap-2 text-base text-gray-800">
+                <x-icon name="user" class="h-5 w-5 shrink-0 text-brand-800" />
                 {{ $reservation->recipient->name }} ·
                 {{ trans_choice(':count portion|:count portions', $reservation->portions) }}
             </p>
 
-            <div class="flex flex-wrap items-center gap-3 pt-1">
+            <div class="flex flex-wrap items-center gap-3 border-t border-gray-100 pt-4">
                 {{-- Confirm, while it's Pending --}}
                 @can('confirm', $reservation)
                     <form method="post" action="{{ route('reservations.confirm', $reservation) }}">
@@ -55,6 +56,6 @@
             </div>
         </x-card>
     @empty
-        <x-empty-state>{{ __('Nobody has reserved your food yet.') }}</x-empty-state>
+        <x-empty-state compact>{{ __('Nobody has reserved your food yet.') }}</x-empty-state>
     @endforelse
 </section>

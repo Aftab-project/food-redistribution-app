@@ -18,11 +18,16 @@
             <x-alert type="success">{{ __('Thanks. Your report has been sent to a moderator.') }}</x-alert>
         @endif
 
-        <p class="text-base text-gray-800">
-            {{ __('Ask for the food you need. When someone nearby lists food that matches, you\'ll get a notification.') }}
-        </p>
-
-        <x-button :href="route('requests.create')">{{ __('Ask for food') }}</x-button>
+        {{-- What the board is for, with the "Ask for food" button next to it --}}
+        <div class="flex flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <p class="max-w-prose text-base text-gray-800">
+                {{ __('Ask for the food you need. When someone nearby lists food that matches, you\'ll get a notification.') }}
+            </p>
+            <x-button :href="route('requests.create')" class="shrink-0">
+                <x-icon name="circle-plus" class="h-5 w-5" />
+                {{ __('Ask for food') }}
+            </x-button>
+        </div>
 
         {{-- Their own requests --}}
         <section aria-labelledby="my-requests-heading" class="space-y-4">
@@ -32,7 +37,7 @@
                 <x-card as="article" class="space-y-3">
                     @include('requests::partials.details', ['foodRequest' => $foodRequest])
 
-                    <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex flex-wrap items-center gap-3 border-t border-gray-100 pt-4">
                         {{-- Open or closed, in words as well as colour --}}
                         {{-- Issue #12: or "Removed by a moderator" if a moderator took it down --}}
                         <x-badge type="status" :value="$foodRequest->isOpen() ? 'active' : 'closed'">
@@ -63,7 +68,7 @@
                     </div>
                 </x-card>
             @empty
-                <x-empty-state>{{ __('You haven\'t asked for any food yet.') }}</x-empty-state>
+                <x-empty-state compact>{{ __('You haven\'t asked for any food yet.') }}</x-empty-state>
             @endforelse
         </section>
 
@@ -83,9 +88,9 @@
 
                     <fieldset>
                         <legend class="block text-base font-bold text-gray-900">{{ __('How far?') }}</legend>
-                        <div class="mt-1 flex flex-wrap gap-x-6">
+                        <div class="mt-2 flex flex-wrap gap-2">
                             @foreach ($radiusOptions as $km)
-                                <x-label inline>
+                                <x-label inline chip>
                                     <x-checkbox type="radio" name="radius" value="{{ $km }}" :checked="$radius === $km" />
                                     <span>{{ $km }} km</span>
                                 </x-label>
@@ -106,21 +111,21 @@
 
                         {{-- Issue #12: report the request, or block the person who asked.
                              The hidden words say which request each button is for. --}}
-                        <div class="flex flex-wrap items-center gap-3">
+                        <div class="flex flex-wrap items-center gap-1 border-t border-gray-100 pt-3">
                             @can('create', [App\Modules\Moderation\Models\Report::class, $foodRequest])
-                                <x-button variant="secondary" :href="route('reports.request', $foodRequest)">{{ __('Report') }}<span class="sr-only"> "{{ $foodRequest->title }}"</span></x-button>
+                                <x-button variant="ghost" :href="route('reports.request', $foodRequest)">{{ __('Report') }}<span class="sr-only"> "{{ $foodRequest->title }}"</span></x-button>
                             @endcan
 
                             @can('create', [App\Modules\Moderation\Models\Block::class, $foodRequest])
                                 <form method="post" action="{{ route('blocks.request', $foodRequest) }}">
                                     @csrf
-                                    <x-button variant="secondary">{{ __('Block the person who asked') }}<span class="sr-only"> "{{ $foodRequest->title }}"</span></x-button>
+                                    <x-button variant="ghost">{{ __('Block the person who asked') }}<span class="sr-only"> "{{ $foodRequest->title }}"</span></x-button>
                                 </form>
                             @endcan
                         </div>
                     </x-card>
                 @empty
-                    <x-empty-state>{{ __('There are no open requests near this postcode.') }}</x-empty-state>
+                    <x-empty-state :hint="__('Try a bigger distance, or ask for food yourself.')">{{ __('There are no open requests near this postcode.') }}</x-empty-state>
                 @endforelse
 
                 {{ $nearby->links() }}

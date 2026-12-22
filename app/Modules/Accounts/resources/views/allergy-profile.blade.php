@@ -37,12 +37,12 @@
                 <fieldset>
                     <legend class="block text-base font-bold text-gray-900">{{ __('Which of these are you allergic to?') }}</legend>
 
-                    <div class="mt-1 grid grid-cols-1 gap-x-4 sm:grid-cols-2">
+                    <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                         {{-- One tick box for each allergen group.
                              A box is already ticked if they saved it before, or ticked it
                              before an error sent them back to the form. --}}
                         @foreach ($allergens as $allergen)
-                            <x-label inline for="allergen_{{ $allergen->value }}">
+                            <x-label inline chip for="allergen_{{ $allergen->value }}">
                                 <x-checkbox id="allergen_{{ $allergen->value }}" name="allergens[]" value="{{ $allergen->value }}"
                                             :checked="in_array($allergen->value, old('allergens', $profile?->allergens ?? []))" />
                                 <span>{{ $allergen->label() }}</span>
@@ -55,7 +55,7 @@
                 </fieldset>
 
                 {{-- The consent box. Nothing is saved unless this is ticked. --}}
-                <div class="rounded-xl bg-brand-50 p-4">
+                <div class="rounded-xl border-2 border-brand-200 bg-brand-50 p-4">
                     <x-label inline for="consent">
                         <x-checkbox id="consent" name="consent" value="1" />
                         <span>
@@ -72,9 +72,10 @@
             </form>
         </x-card>
 
-        {{-- The withdraw box. It only shows if they have something saved. --}}
+        {{-- The withdraw box. It only shows if they have something saved.
+             The red border shows it deletes something; the heading and button say so in words. --}}
         @if ($profile)
-            <x-card>
+            <x-card class="border-2 border-red-200">
                 <h2 class="text-xl font-extrabold text-gray-900">{{ __('Withdraw consent') }}</h2>
 
                 <p class="mt-1 text-base text-gray-800">

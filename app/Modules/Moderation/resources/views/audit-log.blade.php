@@ -7,13 +7,13 @@
 
     <x-card class="overflow-x-auto">
         @if ($entries->isEmpty())
-            <x-empty-state>{{ __('Nothing has been recorded yet.') }}</x-empty-state>
+            <x-empty-state compact>{{ __('Nothing has been recorded yet.') }}</x-empty-state>
         @else
             <table class="w-full text-left text-base">
                 {{-- A hidden title for the table, so screen readers know what it's for --}}
                 <caption class="sr-only">{{ __('Moderator and admin actions, newest first') }}</caption>
                 <thead>
-                    <tr class="border-b-2 border-brand-100">
+                    <tr class="border-b-2 border-brand-200">
                         <th scope="col" class="py-3 pe-4 font-extrabold text-gray-900">{{ __('When') }}</th>
                         <th scope="col" class="py-3 pe-4 font-extrabold text-gray-900">{{ __('Who') }}</th>
                         <th scope="col" class="py-3 pe-4 font-extrabold text-gray-900">{{ __('What') }}</th>
@@ -23,7 +23,7 @@
                 </thead>
                 <tbody>
                     @foreach ($entries as $entry)
-                        <tr class="border-b border-gray-200 align-top">
+                        <tr class="border-b border-gray-200 align-top transition-colors hover:bg-brand-50/60 motion-reduce:transition-none">
                             <td class="py-3 pe-4 whitespace-nowrap">{{ $entry->created_at->format('j M Y, H:i') }}</td>
                             {{-- The moderator or admin, or "deleted user" --}}
                             <td class="py-3 pe-4">{{ $entry->actor?->name ?? __('deleted user') }}</td>

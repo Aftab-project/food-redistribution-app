@@ -17,7 +17,7 @@
                 <caption class="sr-only">{{ __('Users and their roles') }}</caption>
                 {{-- The column headings --}}
                 <thead>
-                    <tr class="border-b-2 border-brand-100">
+                    <tr class="border-b-2 border-brand-200">
                         <th scope="col" class="py-3 pe-4 font-extrabold text-gray-900">{{ __('Name') }}</th>
                         <th scope="col" class="py-3 pe-4 font-extrabold text-gray-900">{{ __('Email') }}</th>
                         <th scope="col" class="py-3 pe-4 font-extrabold text-gray-900">{{ __('Role') }}</th>
@@ -28,7 +28,7 @@
                 <tbody>
                     {{-- One row for each user --}}
                     @foreach ($users as $account)
-                        <tr class="border-b border-gray-200">
+                        <tr class="border-b border-gray-200 align-top transition-colors hover:bg-brand-50/60 motion-reduce:transition-none">
                             <td class="py-3 pe-4">{{ $account->name }}</td>
                             <td class="py-3 pe-4 break-all">{{ $account->email }}</td>
                             <td class="py-3">
@@ -70,7 +70,7 @@
                                         @endcan
                                     </div>
                                 @else
-                                    {{ __('Active') }}
+                                    <x-badge type="status" value="active">{{ __('Active') }}</x-badge>
                                 @endif
                             </td>
                         </tr>

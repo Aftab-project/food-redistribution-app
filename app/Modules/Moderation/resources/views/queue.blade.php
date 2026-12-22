@@ -2,7 +2,7 @@
      reports it has, each reason and note, and the three buttons. Moderators and admins only. --}}
 <x-app-layout>
     {{-- The page heading --}}
-    <x-slot name="header" icon="shield-check">{{ __('Moderation queue') }}</x-slot>
+    <x-slot name="header" icon="shield-check" :description="__('Reported items, oldest first. Each one shows every open report about it.')">{{ __('Moderation queue') }}</x-slot>
 
     <div class="space-y-6">
         {{-- A message after pressing one of the buttons --}}
@@ -32,15 +32,15 @@
 
                 {{-- A link to see the listing (for a listing or photo) --}}
                 @if ($item instanceof App\Modules\Listings\Models\Listing)
-                    <a href="{{ route('listings.show', $item) }}" class="font-bold text-brand-900 underline">{{ __('Open the listing') }}</a>
+                    <a href="{{ route('listings.show', $item) }}" class="inline-flex min-h-11 items-center font-bold text-brand-900 underline decoration-2 underline-offset-4">{{ __('Open the listing') }}</a>
                 @elseif ($item instanceof App\Modules\Listings\Models\ListingPhoto)
-                    <a href="{{ route('listings.photos.show', [$item->listing, $item]) }}" class="font-bold text-brand-900 underline">{{ __('Open the photo') }}</a>
+                    <a href="{{ route('listings.photos.show', [$item->listing, $item]) }}" class="inline-flex min-h-11 items-center font-bold text-brand-900 underline decoration-2 underline-offset-4">{{ __('Open the photo') }}</a>
                 @endif
 
                 {{-- Each report: the reason, the note (if any) and when --}}
                 <ul class="space-y-2">
                     @foreach ($reports as $report)
-                        <li class="rounded-xl bg-gray-50 p-3 text-base text-gray-900">
+                        <li class="rounded-xl border-s-4 border-accent-400 bg-gray-50 p-3 text-base text-gray-900">
                             <p><span class="font-bold">{{ $report->reason->label() }}</span> · {{ $report->created_at->format('j M Y, H:i') }}</p>
                             @if ($report->note)
                                 <p class="mt-1 whitespace-pre-line text-gray-800">{{ $report->note }}</p>
@@ -85,7 +85,7 @@
                 </div>
             </x-card>
         @empty
-            <x-empty-state>{{ __('There are no open reports.') }}</x-empty-state>
+            <x-empty-state :hint="__('New reports show here as soon as someone sends one.')">{{ __('There are no open reports.') }}</x-empty-state>
         @endforelse
     </div>
 </x-app-layout>

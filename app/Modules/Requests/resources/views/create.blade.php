@@ -3,9 +3,12 @@
     {{-- The page heading --}}
     <x-slot name="header" icon="circle-plus">{{ __('Ask for food') }}</x-slot>
 
-    <x-card>
-        <form method="post" action="{{ route('requests.store') }}" class="space-y-6">
+    {{-- The form, in two sections: what they need, and where and for how long --}}
+    <x-card class="max-w-4xl">
+        <form method="post" action="{{ route('requests.store') }}" class="space-y-8">
             @csrf
+
+            <x-form-section :heading="__('What you need')">
 
             {{-- What they're looking for --}}
             <div>
@@ -19,9 +22,9 @@
             {{-- Diets (optional). Matching food must have every diet they tick. --}}
             <fieldset>
                 <legend class="block text-base font-bold text-gray-900">{{ __('Diet (optional)') }}</legend>
-                <div class="mt-1 flex flex-wrap gap-x-6">
+                <div class="mt-2 flex flex-wrap gap-2">
                     @foreach ($dietaryTags as $tag)
-                        <x-label inline>
+                        <x-label inline chip>
                             <x-checkbox name="dietary_tags[]" value="{{ $tag->value }}"
                                         :checked="in_array($tag->value, (array) old('dietary_tags', []))" />
                             <span>{{ $tag->label() }}</span>
@@ -31,6 +34,9 @@
                 <x-input-error class="mt-2" :messages="$errors->get('dietary_tags.*')" />
             </fieldset>
 
+            </x-form-section>
+
+            <x-form-section :heading="__('Where and how long')" :hint="__('We match your request to food listed nearby until this date.')">
             {{-- The area. Only the first part of the postcode is shown to others. --}}
             <div>
                 <x-label for="postcode" :value="__('Postcode')" />
@@ -43,9 +49,9 @@
             {{-- The radius. 2 km is picked if none chosen. --}}
             <fieldset>
                 <legend class="block text-base font-bold text-gray-900">{{ __('How far can you travel?') }}</legend>
-                <div class="mt-1 flex flex-wrap gap-x-6">
+                <div class="mt-2 flex flex-wrap gap-2">
                     @foreach ($radiusOptions as $km)
-                        <x-label inline>
+                        <x-label inline chip>
                             <x-checkbox type="radio" name="radius_km" value="{{ $km }}"
                                         :checked="(int) old('radius_km', 2) === $km" />
                             <span>{{ $km }} km</span>
@@ -65,8 +71,10 @@
                 <x-input-error class="mt-2" :messages="$errors->get('ends_on')" />
             </div>
 
-            <div class="flex flex-wrap gap-3">
-                <x-button>{{ __('Post request') }}</x-button>
+            </x-form-section>
+
+            <div class="flex flex-wrap gap-3 border-t border-gray-200 pt-6">
+                <x-button size="lg">{{ __('Post request') }}</x-button>
                 <x-button variant="secondary" :href="route('requests.index')">{{ __('Cancel') }}</x-button>
             </div>
         </form>

@@ -13,7 +13,7 @@
         @endif
 
         @if ($notifications->isEmpty())
-            <x-empty-state>{{ __('You have no notifications yet.') }}</x-empty-state>
+            <x-empty-state :hint="__('You\'ll get a notification here when someone reserves your food or a reservation changes.')">{{ __('You have no notifications yet.') }}</x-empty-state>
         @else
             {{-- The "Mark all as read" button. Only shown if something is unread. --}}
             @if (auth()->user()->unreadNotifications()->exists())
@@ -24,17 +24,27 @@
                 </form>
             @endif
 
-            {{-- One card per notification, newest first. Unread ones have an amber bar on the left. --}}
+            {{-- One card per notification, newest first. Unread ones have an amber bar on the left
+                 and a bell in an amber circle; read ones have a grey bell. --}}
             <ul class="space-y-3">
                 @foreach ($notifications as $notification)
-                    <x-card as="li" class="space-y-2 {{ $notification->read_at ? '' : 'border-l-8 border-accent-400' }}">
+                    <x-card as="li" class="flex gap-4 {{ $notification->read_at ? '' : 'border-s-[6px] border-accent-400' }}">
+                        <span @class([
+                            'flex h-10 w-10 shrink-0 items-center justify-center rounded-full',
+                            'bg-accent-100 text-accent-900' => ! $notification->read_at,
+                            'bg-gray-100 text-gray-700' => $notification->read_at,
+                        ])>
+                            <x-icon name="bell" class="h-5 w-5" />
+                        </span>
+
+                        <div class="min-w-0 flex-1 space-y-2">
                         {{-- "Unread" is written out, so it doesn't rely on colour alone. --}}
                         @unless ($notification->read_at)
                             <x-badge type="new">{{ __('Unread') }}</x-badge>
                         @endunless
 
                         {{-- The buttons below point to this with aria-describedby, so a screen reader says what "Open" is for. --}}
-                        <p id="notification-{{ $notification->id }}" class="text-base text-gray-900">{{ $notification->data['message'] ?? '' }}</p>
+                        <p id="notification-{{ $notification->id }}" @class(['text-base text-gray-900', 'font-semibold' => ! $notification->read_at])>{{ $notification->data['message'] ?? '' }}</p>
 
                         {{-- When it was sent, e.g. "5 minutes ago". The full date is in datetime for screen readers and browsers. --}}
                         <p class="text-sm text-gray-700">
@@ -56,6 +66,7 @@
                                     <x-button variant="secondary" type="submit" aria-describedby="notification-{{ $notification->id }}">{{ __('Mark as read') }}</x-button>
                                 </form>
                             @endunless
+                        </div>
                         </div>
                     </x-card>
                 @endforeach
