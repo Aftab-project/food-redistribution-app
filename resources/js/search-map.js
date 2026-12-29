@@ -8,7 +8,14 @@ import 'leaflet/dist/leaflet.css';
 // Find the map box on the page. If there isn't one (no results), do nothing.
 const box = document.getElementById('search-map');
 
+// The map starts hidden behind the "Map" button. Leaflet can't measure a hidden box,
+// so the map is only drawn the first time the page says it's showing (the "show-search-map" event).
 if (box) {
+    window.addEventListener('show-search-map', drawMap, { once: true });
+}
+
+// Draws the map in the box.
+function drawMap() {
     // Read the data the page put on the map box.
     const centre = JSON.parse(box.dataset.centre);
     const areas = JSON.parse(box.dataset.areas);

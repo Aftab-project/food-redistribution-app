@@ -6,6 +6,7 @@ use App\Modules\Listings\Enums\DateType;
 use App\Modules\Listings\Enums\ListingStatus;
 use App\Modules\Listings\Models\Listing;
 use App\Modules\Matching\Actions\SearchListings;
+use App\Modules\Moderation\Models\Block;
 use Illuminate\Support\Facades\DB;
 
 // Issue #7: the "Find food" search, its filters, the ranking and keeping the exact location private.
@@ -286,4 +287,153 @@ it('hides listings whose pickup window has ended', function () {
     $this->actingAs($this->user)->get(searchUrl())
         ->assertSee('Active bread')
         ->assertDontSee('Ended bread');
+});
+
+// Browsing: before a postcode is entered, the page shows every available listing.
+
+// Every available listing shows in the grid, newest first, wherever it is, with no distances.
+it('shows every available listing newest first when browsing without a postcode', function () {
+    listingKmNorth(0.5, ['title' => 'Older bread', 'created_at' => now()->subDays(2)]);
+    listingKmNorth(50, ['title' => 'Newest far apples', 'created_at' => now()]);
+    listingKmNorth(3, ['title' => 'Middle soup', 'created_at' => now()->subDay()]);
+
+    $this->actingAs($this->user)->get(route('search.index'))
+        ->assertOk()
+        ->assertSee('All available food')
+        ->assertSee('3 listings')
+        ->assertSeeInOrder(['Newest far apples', 'Middle soup', 'Older bread'])
+        ->assertDontSee('About 0.5 km')
+        // There's no map when browsing, because there's no place to centre it on
+        ->assertDontSee('id="search-map"', false);
+});
+
+// Browsing uses the same safety rules as a search.
+it('hides unavailable food when browsing', function () {
+    listingKmNorth(0.5, ['title' => 'Active bread']);
+    listingKmNorth(0.5, ['title' => 'Withdrawn bread', 'status' => ListingStatus::Withdrawn]);
+    listingKmNorth(0.5, ['title' => 'Old yoghurt', 'food_date' => today()->subDay()]);
+    listingKmNorth(0.5, ['title' => 'Gone pasta', 'portions' => 0]);
+    listingKmNorth(0.5, ['title' => 'Ended rice', 'pickup_starts_at' => now()->subHours(3), 'pickup_ends_at' => now()->subHour()]);
+    listingKmNorth(0.5, ['title' => 'Mystery cake', 'allergen_status' => AllergenStatus::Unknown]);
+
+    $this->actingAs($this->user)->get(route('search.index'))
+        ->assertSee('Active bread')
+        ->assertSee('Mystery cake')
+        ->assertSee('Warning: allergens unknown')
+        ->assertDontSee('Withdrawn bread')
+        ->assertDontSee('Old yoghurt')
+        ->assertDontSee('Gone pasta')
+        ->assertDontSee('Ended rice');
+});
+
+// The diet and allergen filters, and a consented allergy profile, work when browsing too.
+it('uses the filters and the allergy profile when browsing', function () {
+    $this->user->allergyProfile()->create(['allergens' => ['milk'], 'consented_at' => now()]);
+    listingKmNorth(0.5, ['title' => 'Cheese', 'allergen_status' => AllergenStatus::Contains, 'allergens' => ['milk'], 'dietary_tags' => ['vegetarian']]);
+    listingKmNorth(0.5, ['title' => 'Peanut bar', 'allergen_status' => AllergenStatus::Contains, 'allergens' => ['peanuts'], 'dietary_tags' => ['vegan']]);
+    listingKmNorth(0.5, ['title' => 'Halal chicken', 'dietary_tags' => ['halal']]);
+    listingKmNorth(0.5, ['title' => 'Vegan soup', 'dietary_tags' => ['vegan']]);
+
+    $this->actingAs($this->user)->get(route('search.index', ['allergens' => ['peanuts'], 'diets' => ['vegetarian']]))
+        ->assertSee('Your allergy profile is also used')
+        ->assertSee('Vegan soup')
+        ->assertDontSee('Cheese')
+        ->assertDontSee('Peanut bar')
+        ->assertDontSee('Halal chicken');
+});
+
+// Listings from someone they've blocked are hidden when browsing.
+it('hides blocked people\'s listings when browsing', function () {
+    $listing = listingKmNorth(0.5, ['title' => 'Blocked bread']);
+    Block::query()->create(['blocker_id' => $this->user->id, 'blocked_id' => $listing->user_id, 'blocked_from' => 'Test']);
+
+    $this->actingAs($this->user)->get(route('search.index'))->assertDontSee('Blocked bread');
+});
+
+// Each card has "View details" and a "Reserve" link to the Reserve panel, but not on their own listing.
+it('links each card to the listing and its Reserve panel', function () {
+    $other = listingKmNorth(0.5, ['title' => 'Someone elses bread']);
+    listingKmNorth(0.5, ['title' => 'My own bread', 'user_id' => $this->user->id]);
+
+    $response = $this->actingAs($this->user)->get(route('search.index'))
+        ->assertSee('View details')
+        ->assertSee(route('listings.show', $other).'#reserve', false);
+
+    // Only one Reserve button: the other person's listing
+    expect(substr_count($response->getContent(), '#reserve"'))->toBe(1);
+});
+
+// The remembered postcode.
+
+// After a postcode search, the postcode is filled in next time they open Find food.
+it('remembers the last postcode in the session', function () {
+    $this->actingAs($this->user)
+        ->get(route('search.results', ['postcode' => 'sw1a 1aa', 'radius' => 1]))
+        ->assertOk()
+        ->assertSessionHas('search.postcode', 'SW1A 1AA');
+
+    $this->actingAs($this->user)->get(route('search.index'))
+        ->assertSee('value="SW1A 1AA"', false);
+});
+
+// A search with the browser location doesn't save anything, and a postcode that wasn't found isn't saved.
+it('does not remember a location or a postcode that was not found', function () {
+    $this->actingAs($this->user)->get(searchUrl())->assertSessionMissing('search.postcode');
+    $this->actingAs($this->user)
+        ->get(route('search.results', ['postcode' => 'ZZ1 1ZZ', 'radius' => 1]))
+        ->assertSessionMissing('search.postcode');
+});
+
+// The sort options.
+
+// Nearest puts the closest first, whatever the expiry.
+it('sorts search results by nearest', function () {
+    listingKmNorth(2, ['title' => 'Middle later', 'food_date' => today()->addDays(6)]);
+    listingKmNorth(4, ['title' => 'Far soon', 'food_date' => today()]);
+    listingKmNorth(0.5, ['title' => 'Near later', 'food_date' => today()->addDays(6)]);
+
+    $this->actingAs($this->user)->get(searchUrl(['sort' => 'nearest']))
+        ->assertSeeInOrder(['Near later', 'Middle later', 'Far soon']);
+});
+
+// Ending soonest puts the pickup window that ends first at the top, in a search and when browsing.
+it('sorts by the pickup window that ends soonest', function (string $page) {
+    listingKmNorth(0.5, ['title' => 'Ends last', 'pickup_ends_at' => today()->addDays(2)->setTime(18, 0)]);
+    listingKmNorth(3, ['title' => 'Ends first', 'pickup_ends_at' => today()->addDay()->setTime(11, 0)]);
+    listingKmNorth(1, ['title' => 'Ends middle', 'pickup_ends_at' => today()->addDay()->setTime(16, 0)]);
+
+    $url = $page === 'search' ? searchUrl(['sort' => 'ending']) : route('search.index', ['sort' => 'ending']);
+
+    $this->actingAs($this->user)->get($url)
+        ->assertSeeInOrder(['Ends first', 'Ends middle', 'Ends last']);
+})->with(['search', 'browse']);
+
+// Best match is the default after a search, and Newest when browsing. The one in use is marked.
+it('shows the sort choices for each page with the default marked', function () {
+    listingKmNorth(0.5);
+
+    $this->actingAs($this->user)->get(searchUrl())
+        ->assertSee('Best match')
+        ->assertSee('Nearest')
+        ->assertSee('Ending soonest')
+        ->assertSeeInOrder(['aria-current="true"', 'Best match'], false);
+
+    $this->actingAs($this->user)->get(route('search.index'))
+        ->assertSee('Newest')
+        ->assertSee('Ending soonest')
+        ->assertDontSee('Best match')
+        ->assertDontSee('>Nearest<', false);
+});
+
+// A sort that doesn't fit the page uses the default. One that doesn't exist is an error.
+it('uses the default for a sort that does not fit the page and rejects an unknown one', function () {
+    listingKmNorth(0.5, ['title' => 'Older bread', 'created_at' => now()->subDay()]);
+    listingKmNorth(0.5, ['title' => 'Newer bread', 'created_at' => now()]);
+
+    // Nearest needs a place to measure from, so browsing falls back to Newest
+    $this->actingAs($this->user)->get(route('search.index', ['sort' => 'nearest']))
+        ->assertOk()
+        ->assertSeeInOrder(['Newer bread', 'Older bread']);
+
+    $this->actingAs($this->user)->get(searchUrl(['sort' => 'cheapest']))->assertSessionHasErrors('sort');
 });

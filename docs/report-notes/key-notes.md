@@ -463,3 +463,31 @@ Check the pickup end time wherever visibility is decided, and use the scheduled 
 - app/Modules/Listings/Jobs/EndFinishedListings.php, app/Modules/Listings/Enums/ListingStatus.php, routes/console.php
 - SchedulerTest, SearchTest, ListingAccessTest, ReservationTest and RequestBoardTest (14 new tests; all 463 Pest tests pass)
 - Commit "Find food fixes"
+
+## 2026-12-29: Find food browse grid (#23)
+
+**What was done**
+
+- Find food now opens as a browse page: every available listing in a grid of cards, newest first, with no distances. Searching with a postcode or the browser location gives the ranked results with distances, as before.
+- Browsing and searching share one set of filters in SearchListings (available): active only, pickup not ended, use-by not passed, portions left, no suspended or blocked donors, and the allergen and diet rules. Browsing also uses the ticked filters and a consented allergy profile, so it's just as safe as a search.
+- Three sort options after a search: Best match (the weighted score, or distance only in distance mode), Nearest, and Ending soonest. Ending soonest sorts by when the pickup window ends, not by the date on the food. Browsing offers Newest and Ending soonest, because Best match and Nearest need a place to measure from. A sort that doesn't fit the page falls back to the default.
+- The last postcode searched is kept in the session and filled in next time. The browser location is never kept.
+- The map is behind a Grid / Map toggle and only drawn when it's first opened. It still only gets rounded positions.
+
+**What it shows**
+
+Sharing one filter method between browsing and searching means a safety rule can't be added to one and forgotten in the other.
+
+**What to say in the report**
+
+Browsing first lets people see what's on offer before giving a location, which is a privacy plus. Limitations: browsing shows 24 a page with no distances; the remembered postcode lasts only as long as the session.
+
+**Conclusion**
+
+Keep one place for the "what can others see" filters, and build browsing and searching on top of it.
+
+**Evidence**
+
+- app/Modules/Matching/Actions/SearchListings.php, app/Modules/Matching/Enums/SortOrder.php, app/Modules/Matching/Http/Requests/BrowseRequest.php, app/Modules/Matching/Http/Controllers/SearchController.php, app/Modules/Matching/resources/views/search.blade.php, resources/views/components/food-card.blade.php
+- SearchTest (11 new tests; all 478 Pest tests pass)
+- Commit "Find food browse grid"

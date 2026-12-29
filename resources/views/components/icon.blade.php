@@ -64,5 +64,20 @@
         @case('arrow-right')
             <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
             @break
+        @case('alert')
+            <path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3" /><path d="M12 9v4" /><path d="M12 17h.01" />
+            @break
+        @case('sliders')
+            <path d="M21 4h-7" /><path d="M10 4H3" /><path d="M21 12h-9" /><path d="M8 12H3" /><path d="M21 20h-5" /><path d="M12 20H3" /><path d="M14 2v4" /><path d="M8 10v4" /><path d="M16 18v4" />
+            @break
+        @case('grid')
+            <rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="14" y="3" rx="1" /><rect width="7" height="7" x="14" y="14" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" />
+            @break
+        @case('map')
+            <path d="M14.1 6.1a2 2 0 0 0-1.8 0L9.2 7.6a2 2 0 0 1-1.8 0L3.4 5.6A1 1 0 0 0 2 6.5v12.3a1 1 0 0 0 .6.9l4.8 2.4a2 2 0 0 0 1.8 0l3.1-1.5a2 2 0 0 1 1.8 0l4.8 2.4a1 1 0 0 0 1.4-.9V9.8a1 1 0 0 0-.6-.9z" /><path d="M15 5.8v15" /><path d="M9 3.2v15" />
+            @break
+        @case('locate')
+            <path d="M2 12h3" /><path d="M19 12h3" /><path d="M12 2v3" /><path d="M12 19v3" /><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="3" />
+            @break
     @endswitch
 </svg>

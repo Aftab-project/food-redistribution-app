@@ -125,7 +125,8 @@
         </x-card>
 
         {{-- The side panel: the "food label" with the portions and date, then the buttons --}}
-        <aside aria-label="{{ __('Reserve or manage this listing') }}" class="space-y-4 lg:sticky lg:top-6">
+        {{-- id="reserve" lets the "Reserve" button on the Find food cards jump straight here --}}
+        <aside id="reserve" aria-label="{{ __('Reserve or manage this listing') }}" class="scroll-mt-6 space-y-4 lg:sticky lg:top-6">
         <x-card class="space-y-5">
             <div class="space-y-2 rounded-xl border-2 border-dashed border-accent-300 bg-accent-50/60 p-4">
                 <p class="text-2xl font-extrabold text-accent-900">{{ trans_choice(':count portion left|:count portions left', $listing->portions) }}</p>

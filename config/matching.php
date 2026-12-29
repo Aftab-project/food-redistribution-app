@@ -25,6 +25,10 @@ return [
     // The most results shown on one search, so the page and map stay quick.
     'max_results' => 50,
 
+    // How many listings show on each page when browsing without a postcode.
+    // 24 fills the grid evenly in 1, 2 or 3 columns.
+    'browse_per_page' => 24,
+
     // The map only shows an approximate area, never the exact pickup point.
     // I round the coordinates to 2 decimal places (about 1 km by 700 m in London)
     // and draw a circle of 750 m around the rounded point, which always covers the real spot.

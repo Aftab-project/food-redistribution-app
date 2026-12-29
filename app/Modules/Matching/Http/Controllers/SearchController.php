@@ -4,6 +4,8 @@ namespace App\Modules\Matching\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Matching\Actions\SearchListings;
+use App\Modules\Matching\Enums\SortOrder;
+use App\Modules\Matching\Http\Requests\BrowseRequest;
 use App\Modules\Matching\Http\Requests\SearchRequest;
 use App\Modules\Moderation\Models\Block;
 use App\Support\Allergen;
@@ -17,10 +19,31 @@ use Illuminate\View\View;
 // Issue #7: the "Find food" page. The search itself happens in SearchListings.
 class SearchController extends Controller
 {
-    // The empty search page, before they've searched.
-    public function index(Request $request): View
+    // The key in the session where the last postcode they searched with is kept.
+    private const POSTCODE_KEY = 'search.postcode';
+
+    // Before they've searched: every available listing in a grid, newest first, with no distances.
+    // The diet and allergen filters (and their allergy profile) still apply.
+    public function index(BrowseRequest $request, SearchListings $search): View
     {
-        return view('matching::search', $this->pageOptions($request) + ['results' => null, 'centre' => null, 'areas' => []]);
+        $sort = SortOrder::pick($request->validated('sort'), SortOrder::forBrowse());
+
+        $listings = $search->browse(
+            $request->allergensToAvoid(),
+            $request->validated('diets') ?? [],
+            // Issue #12: leave out listings from people they've blocked, or who have blocked them.
+            Block::idsHiddenFrom($request->user()),
+            $sort,
+        );
+
+        return view('matching::search', $this->pageOptions($request, $sort, SortOrder::forBrowse()) + [
+            'listings' => $listings,
+            'searched' => false,
+            // The last postcode they searched with, so they don't have to type it again.
+            'postcode' => $request->session()->get(self::POSTCODE_KEY),
+            'centre' => null,
+            'areas' => [],
+        ]);
     }
 
     // The search results. SearchRequest has already checked the form.
@@ -36,7 +59,12 @@ class SearchController extends Controller
             } catch (PostcodeLookupFailed $e) {
                 throw ValidationException::withMessages(['postcode' => $e->getMessage()]);
             }
+
+            // Remember the postcode for next time. Only the postcode, never the browser location.
+            $request->session()->put(self::POSTCODE_KEY, $centre['postcode']);
         }
+
+        $sort = SortOrder::pick($request->validated('sort'), SortOrder::forSearch());
 
         // Run the search.
         $results = $search->handle(
@@ -47,6 +75,7 @@ class SearchController extends Controller
             $request->validated('diets') ?? [],
             // Issue #12: leave out listings from people they've blocked, or who have blocked them.
             Block::idsHiddenFrom($request->user()),
+            $sort,
         );
 
         // What the map needs for each result: the title, the rounded (approximate) position
@@ -58,8 +87,10 @@ class SearchController extends Controller
             'url' => route('listings.show', $listing),
         ])->values();
 
-        return view('matching::search', $this->pageOptions($request) + [
-            'results' => $results,
+        return view('matching::search', $this->pageOptions($request, $sort, SortOrder::forSearch()) + [
+            'listings' => $results,
+            'searched' => true,
+            'postcode' => $request->validated('postcode'),
             // The search point, rounded to 3 decimal places, only used to centre the map.
             'centre' => ['lat' => round($centre['latitude'], 3), 'lng' => round($centre['longitude'], 3)],
             'areas' => $areas,
@@ -67,7 +98,7 @@ class SearchController extends Controller
     }
 
     // The choices the search form needs.
-    private function pageOptions(Request $request): array
+    private function pageOptions(Request $request, SortOrder $sort, array $sortOptions): array
     {
         return [
             'radiusOptions' => config('matching.radius_options'),
@@ -75,6 +106,9 @@ class SearchController extends Controller
             'dietaryTags' => DietaryTag::cases(),
             // The allergens from their profile (if they agreed), so the page can say they're being used.
             'profileAllergens' => $request->user()->consentedAllergens(),
+            // The sort order in use, and the choices for this page.
+            'sort' => $sort,
+            'sortOptions' => $sortOptions,
         ];
     }
 }
