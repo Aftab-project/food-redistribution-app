@@ -83,6 +83,13 @@ class Listing extends Model
         return $this->status === ListingStatus::Active;
     }
 
+    // Has the pickup window ended? If so, nobody can collect it, so it's hidden from others
+    // straight away, even before EndFinishedListings marks it as Ended.
+    public function hasPickupEnded(): bool
+    {
+        return $this->pickup_ends_at->lt(now());
+    }
+
     // Is this food past its use-by date? If so, it must never be shown to others.
     // The use-by day itself still counts as OK.
     public function isPastUseBy(): bool

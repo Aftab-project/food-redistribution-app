@@ -31,7 +31,8 @@ if (box) {
         // A circle around the rounded position shows the approximate area.
         const circle = L.circle([area.lat, area.lng], {
             radius: areaRadius,
-            color: '#4338ca',
+            // The brand green (brand-800), the same as the dot in the middle.
+            color: '#166534',
             fillOpacity: 0.15,
         }).addTo(map);
 

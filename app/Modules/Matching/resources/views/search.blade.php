@@ -112,15 +112,38 @@
                         </p>
                     @endif
 
-                    <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        @foreach ($allergens as $allergen)
-                            <x-label inline chip>
-                                <x-checkbox name="allergens[]" value="{{ $allergen->value }}"
-                                            :checked="in_array($allergen->value, (array) request('allergens', []))" />
-                                <span>{{ $allergen->label() }}</span>
-                            </x-label>
-                        @endforeach
-                    </div>
+                    {{-- The 14 allergen chips, in a "Hide allergens" part that opens and closes.
+                         <details> and <summary> work with the keyboard (Tab, then Enter or Space) and
+                         without JavaScript. It starts open if any allergen is ticked or has an error.
+                         The summary says how many are ticked. The number comes from the page, and
+                         Alpine keeps it up to date as boxes are ticked. --}}
+                    @php($tickedCount = count((array) request('allergens', [])))
+                    <details class="group mt-3 rounded-xl border border-gray-300 bg-white"
+                             @if ($tickedCount > 0 || $errors->has('allergens.*')) open @endif
+                             x-data="{ ticked: {{ $tickedCount }} }"
+                             x-on:change="ticked = $el.querySelectorAll('input:checked').length">
+                        <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-2 font-bold text-brand-900 hover:bg-brand-50 [&::-webkit-details-marker]:hidden">
+                            <span>
+                                {{ __('Hide allergens') }}
+                                <span class="font-semibold text-gray-700">(<span x-text="ticked">{{ $tickedCount }}</span> {{ __('ticked') }})</span>
+                            </span>
+                            {{-- An arrow that turns when it's open. Decoration only: the browser tells
+                                 screen readers whether it's open or closed. --}}
+                            <svg aria-hidden="true" class="h-5 w-5 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </summary>
+
+                        <div class="grid grid-cols-1 gap-2 border-t border-gray-200 p-4 sm:grid-cols-2">
+                            @foreach ($allergens as $allergen)
+                                <x-label inline chip>
+                                    <x-checkbox name="allergens[]" value="{{ $allergen->value }}"
+                                                :checked="in_array($allergen->value, (array) request('allergens', []))" />
+                                    <span>{{ $allergen->label() }}</span>
+                                </x-label>
+                            @endforeach
+                        </div>
+                    </details>
                     <x-input-error class="mt-2" :messages="$errors->get('allergens.*')" />
                 </fieldset>
 
@@ -128,7 +151,7 @@
 
                 {{-- The search button --}}
                 <div class="border-t border-gray-200 pt-6">
-                    <x-button size="lg" class="w-full sm:w-auto">
+                    <x-button variant="primary" size="lg" class="w-full sm:w-auto">
                         <x-icon name="search" class="h-5 w-5" />
                         {{ __('Search') }}
                     </x-button>
@@ -149,19 +172,23 @@
                 {{-- The map. Leaflet (resources/js/search-map.js) draws it from the data below.
                      The data only has rounded positions, never the exact pickup points. --}}
                 @if ($results->isNotEmpty())
-                    <x-card class="lg:sticky lg:top-6 lg:order-last lg:col-span-2">
-                        <div id="search-map" class="h-72 w-full rounded-xl sm:h-96"
+                    {{-- p-0 and overflow-hidden let the map fill the card from edge to edge --}}
+                    <x-card class="overflow-hidden !p-0 lg:sticky lg:top-6 lg:order-last lg:col-span-2">
+                        <div id="search-map" class="h-72 w-full sm:h-96"
                              role="region" aria-label="{{ __('Map of approximate pickup areas') }}"
                              data-centre='@json($centre)' data-areas='@json($areas)'
                              data-area-radius="{{ config('matching.area_radius_metres') }}"></div>
-                        {{-- A short note so people know the circles aren't exact --}}
-                        <p class="mt-3 text-base text-gray-800">
-                            {{ __('Circles show the approximate area only. The exact address is shown once your reservation is confirmed.') }}
-                        </p>
-                        {{-- The OpenStreetMap credit, also shown here in case the map doesn't load --}}
-                        <p class="mt-1 text-xs text-gray-700">
-                            {{ __('Map data') }} &copy; <a href="https://www.openstreetmap.org/copyright" class="font-semibold text-brand-900 underline">OpenStreetMap</a> {{ __('contributors') }}
-                        </p>
+                        {{-- The notes under the map get their own padding, as the card has none --}}
+                        <div class="space-y-1 px-5 py-4 sm:px-6">
+                            {{-- A short note so people know the circles aren't exact --}}
+                            <p class="text-base text-gray-800">
+                                {{ __('Circles show the approximate area only. The exact address is shown once your reservation is confirmed.') }}
+                            </p>
+                            {{-- The OpenStreetMap credit, also shown here in case the map doesn't load --}}
+                            <p class="text-xs text-gray-700">
+                                {{ __('Map data') }} &copy; <a href="https://www.openstreetmap.org/copyright" class="font-semibold text-brand-900 underline">OpenStreetMap</a> {{ __('contributors') }}
+                            </p>
+                        </div>
                     </x-card>
                     @vite('resources/js/search-map.js')
                 @endif

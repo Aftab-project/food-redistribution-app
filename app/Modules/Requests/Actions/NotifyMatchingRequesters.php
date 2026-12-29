@@ -22,6 +22,11 @@ class NotifyMatchingRequesters
 {
     public function handle(Listing $listing): void
     {
+        // Nobody is told about a listing whose pickup window has ended, because they couldn't collect it.
+        if ($listing->hasPickupEnded()) {
+            return;
+        }
+
         // Step 1: open requests from other people whose radius reaches the listing.
         // Each request has its own radius, so the distance is radius_km * 1000 metres.
         $nearby = FoodRequest::query()

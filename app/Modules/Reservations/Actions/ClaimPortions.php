@@ -125,10 +125,12 @@ class ClaimPortions
     }
 
     // The rules for "can still be reserved", written as SQL for the atomic update:
-    // still active, and not use-by food past its date (the use-by day itself is OK).
+    // still active, not use-by food past its date (the use-by day itself is OK),
+    // and the pickup window hasn't ended.
     private function stillReservable(Builder $query): void
     {
         $query->where('status', ListingStatus::Active->value)
+            ->where('pickup_ends_at', '>=', now())
             ->where(function (Builder $query) {
                 $query->where('date_type', DateType::BestBefore->value)
                     ->orWhereDate('food_date', '>=', today());
@@ -141,6 +143,7 @@ class ClaimPortions
         return $listing !== null
             && $listing->isActive()
             && ! $listing->isPastUseBy()
+            && ! $listing->hasPickupEnded()
             && $listing->portions >= $portions;
     }
 

@@ -21,6 +21,11 @@
             <x-alert type="warning">
                 <p class="font-bold">{{ __('A moderator removed this listing after it was reported. Other people can\'t see it.') }}</p>
             </x-alert>
+        {{-- If the pickup window has ended, say that --}}
+        @elseif ($listing->status === App\Modules\Listings\Enums\ListingStatus::Ended)
+            <x-alert type="warning">
+                <p class="font-bold">{{ __('The pickup time for this listing has ended. Other people can\'t see it.') }}</p>
+            </x-alert>
         @elseif (! $listing->isActive())
             <x-alert type="warning">
                 <p class="font-bold">{{ __('You withdrew this listing. Other people can\'t see it.') }}</p>

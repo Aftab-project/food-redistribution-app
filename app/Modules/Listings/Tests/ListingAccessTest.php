@@ -144,3 +144,23 @@ it('removes the donor\'s listings when the account is deleted', function () {
 
     expect(Listing::count())->toBe(0);
 });
+
+// After the pickup window ends, only the donor can open the listing, and it says why.
+it('hides a listing from other people once its pickup window has ended', function () {
+    $listing = Listing::factory()->create([
+        'pickup_starts_at' => now()->subHours(3),
+        'pickup_ends_at' => now()->subHour(),
+    ]);
+
+    $this->actingAs(User::factory()->create())->get(route('listings.show', $listing))->assertForbidden();
+    $this->actingAs($listing->donor)->get(route('listings.show', $listing))->assertOk();
+});
+
+// The donor sees the "Ended" status on My listings and a note on the listing page.
+it('shows the donor that a listing has ended', function () {
+    $listing = Listing::factory()->create(['status' => ListingStatus::Ended]);
+
+    $this->actingAs($listing->donor)->get(route('listings.mine'))->assertSee('Ended');
+    $this->actingAs($listing->donor)->get(route('listings.show', $listing))
+        ->assertSee('The pickup time for this listing has ended.', false);
+});

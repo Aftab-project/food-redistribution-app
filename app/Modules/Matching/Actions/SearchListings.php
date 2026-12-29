@@ -103,6 +103,9 @@ class SearchListings
             // Step 2: hide withdrawn listings.
             ->where('status', ListingStatus::Active->value)
 
+            // Hide listings whose pickup window has ended, even before the scheduler marks them Ended.
+            ->where('pickup_ends_at', '>=', now())
+
             // Issue #12: hide listings from suspended donors, until the suspension is lifted.
             ->whereNotIn('user_id', User::suspendedIds())
 

@@ -435,3 +435,31 @@ Keep page styling in the shared components, and check new colours against WCAG 2
 - resources/views/components (button, card, badge, alert, empty-state, input, label, hint, form-section, listing-card)
 - app/Modules/Listings/resources/views/partials/form.blade.php, app/Modules/Listings/resources/views/show.blade.php, app/Modules/Matching/resources/views/search.blade.php
 - Commits "UI polish part 1" and "UI polish part 2" (all 449 Pest tests pass)
+
+## 2026-12-29: Find food fixes (ended pickup windows)
+
+**What was found**
+
+- Checking Find food in the browser showed listings whose pickup window had already ended. Nobody can collect them, so they're now hidden from everyone but the donor.
+- The check is on pickup_ends_at in every place that decides what others can see or reserve: the search query (SearchListings), ListingPolicy::view, ReservationPolicy::create, and both forms of the claim rule in ClaimPortions (the SQL used by the atomic update and the PHP check used by the lock and naive methods). Request matching (NotifyMatchingRequesters) skips a listing whose pickup has ended. Because these check the time directly, a listing is hidden the moment its pickup ends, not only once the scheduler runs.
+- A new EndFinishedListings job runs every five minutes. For each active listing whose pickup has ended, it expires the Pending reservations through ChangeReservationStatus and then marks the listing with a new Ended status, in one transaction. The donor sees "Ended" on My listings and a note on the listing page. Confirmed reservations are left for MarkNoShows, which already marks them NoShow.
+- The Pending reservations are expired before the listing is marked Ended. ChangeReservationStatus picks its notification by whether the listing is still active, so this order makes the recipient get "the donor didn't confirm it before the pickup time" instead of the use-by message.
+- One existing test (the report limit) moved the clock forward a day past the factory's pickup window, so it only failed late in the day. Its listings now have a later pickup window.
+
+**What it shows**
+
+A rule about what people can see has to be checked in every query and policy, not only in a scheduled job, or there's a gap of up to five minutes where the old data still shows.
+
+**What to say in the report**
+
+This closes a food safety and usability gap found during manual testing: food that can no longer be collected is hidden from search, the listing page, reserving and request matching. Limitations: portions on an Ended listing aren't reset, because the listing can't be reserved anyway; Ended listings can't be edited or listed again, so the donor has to post a new listing.
+
+**Conclusion**
+
+Check the pickup end time wherever visibility is decided, and use the scheduled job only to record the Ended status and tidy up reservations.
+
+**Evidence**
+
+- app/Modules/Listings/Jobs/EndFinishedListings.php, app/Modules/Listings/Enums/ListingStatus.php, routes/console.php
+- SchedulerTest, SearchTest, ListingAccessTest, ReservationTest and RequestBoardTest (14 new tests; all 463 Pest tests pass)
+- Commit "Find food fixes"

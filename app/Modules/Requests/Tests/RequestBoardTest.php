@@ -312,3 +312,17 @@ it('deletes requests with the account', function () {
 
     expect(FoodRequest::count())->toBe(0);
 });
+
+// Nobody is told about a listing whose pickup window has already ended.
+it('does not match a listing whose pickup window has ended', function () {
+    Notification::fake();
+    FoodRequest::factory()->create(['title' => 'chickpeas']);
+    $listing = Listing::factory()->create([
+        'pickup_starts_at' => now()->subHours(3),
+        'pickup_ends_at' => now()->subHour(),
+    ]);
+
+    app(NotifyMatchingRequesters::class)->handle($listing);
+
+    Notification::assertNothingSent();
+});

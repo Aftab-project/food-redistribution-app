@@ -387,3 +387,25 @@ it('cancels open reservations when the donor withdraws the listing', function ()
     // The recipient can't see the pickup address any more.
     $this->actingAs($this->recipient)->get(route('reservations.index'))->assertDontSee('10 Secret Street');
 });
+
+// --- Ended pickup windows ---
+
+it('does not let anyone reserve a listing whose pickup window has ended', function () {
+    $this->listing->update(['pickup_starts_at' => now()->subHours(3), 'pickup_ends_at' => now()->subHour()]);
+
+    $this->actingAs($this->recipient)
+        ->post(route('reservations.store', $this->listing), ['portions' => 1])
+        ->assertForbidden();
+    expect(Reservation::count())->toBe(0);
+});
+
+it('refuses a claim if the pickup window ended in the meantime, with each method', function (string $strategy) {
+    // The policy check passed earlier, then the pickup window ended before the claim ran.
+    $stale = Listing::find($this->listing->id);
+    $this->travelTo($this->listing->pickup_ends_at->addMinute());
+
+    expect(fn () => (new ClaimPortions($strategy))->handle($stale, $this->recipient, 1))
+        ->toThrow(ValidationException::class);
+    expect(Reservation::count())->toBe(0)
+        ->and($this->listing->fresh()->portions)->toBe(4);
+})->with(['atomic', 'lock', 'naive']);

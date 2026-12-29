@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Listings\Jobs\EndFinishedListings;
 use App\Modules\Listings\Jobs\ExpireUseByListings;
 use App\Modules\Requests\Jobs\CloseExpiredRequests;
 use App\Modules\Reservations\Jobs\ExpireUnconfirmedReservations;
@@ -21,3 +22,6 @@ Schedule::job(new MarkNoShows)->everyFiveMinutes()->withoutOverlapping();
 
 // Issue #11: close requests on the board once their end date has passed.
 Schedule::job(new CloseExpiredRequests)->everyFiveMinutes()->withoutOverlapping();
+
+// Mark listings as Ended once their pickup window has ended, and expire their Pending reservations.
+Schedule::job(new EndFinishedListings)->everyFiveMinutes()->withoutOverlapping();

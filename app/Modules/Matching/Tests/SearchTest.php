@@ -273,3 +273,17 @@ it('uses the GiST index for the radius search', function () {
 
     expect($plan)->toContain('listings_location_gist');
 });
+
+// A listing whose pickup window has ended is hidden straight away, before the scheduler marks it Ended.
+it('hides listings whose pickup window has ended', function () {
+    listingKmNorth(0.5, [
+        'title' => 'Ended bread',
+        'pickup_starts_at' => now()->subHours(3),
+        'pickup_ends_at' => now()->subHour(),
+    ]);
+    listingKmNorth(0.5, ['title' => 'Active bread']);
+
+    $this->actingAs($this->user)->get(searchUrl())
+        ->assertSee('Active bread')
+        ->assertDontSee('Ended bread');
+});

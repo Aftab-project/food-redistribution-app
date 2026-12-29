@@ -1,5 +1,9 @@
 <?php
 
+use App\Modules\Listings\Jobs\EndFinishedListings;
+use App\Modules\Reservations\Notifications\ReservationExpired;
+use App\Modules\Reservations\Notifications\ReservationUseByExpired;
+use Illuminate\Support\Facades\Notification;
 use App\Models\User;
 use App\Modules\Listings\Enums\DateType;
 use App\Modules\Listings\Enums\ListingStatus;
@@ -188,4 +192,70 @@ it('does not put the portions back when the listing expires for its use-by date'
 
     expect(Reservation::pluck('status')->all())->toBe([ReservationStatus::Expired, ReservationStatus::Expired])
         ->and($this->listing->fresh()->portions)->toBe(2);
+});
+
+// --- Ended pickup windows ---
+
+it('marks a listing as Ended once its pickup window has ended and expires its Pending reservations', function () {
+    $pending = scheduledReservation(ReservationStatus::Pending);
+    $confirmed = scheduledReservation(ReservationStatus::Confirmed);
+
+    // One minute after the pickup window ended (tomorrow at noon).
+    $this->travelTo(today()->addDay()->setTime(12, 1));
+    runJob(new EndFinishedListings);
+
+    // Confirmed ones are left for MarkNoShows.
+    expect($this->listing->fresh()->status)->toBe(ListingStatus::Ended)
+        ->and($pending->fresh()->status)->toBe(ReservationStatus::Expired)
+        ->and($confirmed->fresh()->status)->toBe(ReservationStatus::Confirmed);
+});
+
+it('leaves a listing alone while its pickup window is still open', function () {
+    $pending = scheduledReservation(ReservationStatus::Pending);
+
+    $this->travelTo(today()->addDay()->setTime(11, 59));
+    runJob(new EndFinishedListings);
+
+    expect($this->listing->fresh()->status)->toBe(ListingStatus::Active)
+        ->and($pending->fresh()->status)->toBe(ReservationStatus::Pending);
+});
+
+it('does not change withdrawn listings when their pickup window ends', function () {
+    $this->listing->forceFill(['status' => ListingStatus::Withdrawn])->save();
+
+    $this->travelTo(today()->addDays(2));
+    runJob(new EndFinishedListings);
+
+    expect($this->listing->fresh()->status)->toBe(ListingStatus::Withdrawn);
+});
+
+it('tells the recipient the donor did not confirm in time when a listing ends', function () {
+    Notification::fake();
+    $pending = scheduledReservation(ReservationStatus::Pending);
+
+    $this->travelTo(today()->addDay()->setTime(12, 1));
+    runJob(new EndFinishedListings);
+
+    Notification::assertSentTo($pending->recipient, ReservationExpired::class);
+    Notification::assertNotSentTo($pending->recipient, ReservationUseByExpired::class);
+});
+
+it('changes nothing if the ended listings job runs twice', function () {
+    scheduledReservation(ReservationStatus::Pending);
+
+    $this->travelTo(today()->addDay()->setTime(12, 1));
+    runJob(new EndFinishedListings);
+    $after = [$this->listing->fresh()->toArray(), Reservation::sole()->toArray()];
+
+    runJob(new EndFinishedListings);
+
+    expect([$this->listing->fresh()->toArray(), Reservation::sole()->toArray()])->toBe($after);
+});
+
+it('schedules the ended listings job every five minutes', function () {
+    $event = collect(app(Schedule::class)->events())
+        ->first(fn ($event) => $event->description === EndFinishedListings::class);
+
+    expect($event)->not->toBeNull()
+        ->and($event->expression)->toBe('*/5 * * * *');
 });

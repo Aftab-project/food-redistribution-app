@@ -14,6 +14,10 @@ enum ListingStatus: string
     // Issue #12: a moderator took it down after it was reported. Only the donor can still see it.
     case Removed = 'removed';
 
+    // The pickup window has ended, so nobody can collect it any more. Set by EndFinishedListings.
+    // Only the donor can still see it.
+    case Ended = 'ended';
+
     // The name shown on the "My listings" page.
     public function label(): string
     {
@@ -21,6 +25,7 @@ enum ListingStatus: string
             self::Active => 'Active',
             self::Withdrawn => 'Withdrawn',
             self::Removed => 'Removed by a moderator',
+            self::Ended => 'Ended',
         };
     }
 }

@@ -29,10 +29,11 @@ class ListingPolicy
             return true;
         }
 
-        // Anyone else only if it's still up and not past its use-by date.
+        // Anyone else only if it's still up, not past its use-by date and the pickup window hasn't ended.
         // Issue #12: and not if either of them has blocked the other, or the donor is suspended.
         return $listing->isActive()
             && ! $listing->isPastUseBy()
+            && ! $listing->hasPickupEnded()
             && ! Block::between($user, $listing->user_id)
             && ! $listing->donor->isSuspended();
     }

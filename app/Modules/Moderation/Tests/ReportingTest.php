@@ -187,7 +187,8 @@ it('needs the user to be logged in to report', function () {
 
 // Each person can send at most 10 reports a day.
 it('limits reports to 10 a day', function () {
-    $listings = Listing::factory()->count(11)->create();
+    // The pickup window ends in 3 days, so the listings can still be seen (and reported) the next day.
+    $listings = Listing::factory()->count(11)->create(['pickup_ends_at' => today()->addDays(3)->setTime(12, 0)]);
 
     foreach ($listings->take(10) as $listing) {
         $this->actingAs($this->reporter)->post(route('reports.listing.store', $listing), ['reason' => 'spam'])->assertRedirect();
