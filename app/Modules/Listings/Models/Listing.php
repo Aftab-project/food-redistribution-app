@@ -90,6 +90,20 @@ class Listing extends Model
         return $this->pickup_ends_at->lt(now());
     }
 
+    // The pickup window as words, used everywhere pickup times are shown.
+    // If it starts and ends on the same day, the date is only shown once:
+    // "30 December 2026, 17:00 to 19:06". Otherwise both dates are shown:
+    // "30 December 2026, 17:00 to 31 December 2026, 09:00".
+    public function pickupWindowLabel(): string
+    {
+        $start = $this->pickup_starts_at->format('j F Y, H:i');
+        $end = $this->pickup_starts_at->isSameDay($this->pickup_ends_at)
+            ? $this->pickup_ends_at->format('H:i')
+            : $this->pickup_ends_at->format('j F Y, H:i');
+
+        return $start.' '.__('to').' '.$end;
+    }
+
     // Is this food past its use-by date? If so, it must never be shown to others.
     // The use-by day itself still counts as OK.
     public function isPastUseBy(): bool

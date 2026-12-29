@@ -27,7 +27,7 @@
 
                     <dt class="font-bold text-gray-800">{{ __('Pickup') }}</dt>
                     <dd class="text-gray-900 sm:col-span-2">
-                        {{ $reservation->listing->pickup_starts_at->format('j F Y, H:i') }} {{ __('to') }} {{ $reservation->listing->pickup_ends_at->format('j F Y, H:i') }}
+                        {{ $reservation->listing->pickupWindowLabel() }}
                     </dd>
 
                     <dt class="font-bold text-gray-800">{{ __('Pickup address') }}</dt>

@@ -1,12 +1,13 @@
 {{-- The menu at the top of every logged-in page. It came with Laravel Breeze, and I added links
      for issue #4. Alpine keeps track of whether the phone menu is open.
-     The full row of links only shows on laptop-sized screens (lg), because five links and the
-     name don't fit on a tablet. Smaller screens use the menu button instead. --}}
+     The full row of links only shows on wide screens (xl, 1280px and up), because five links,
+     the bell and the name don't fit on one line on a smaller laptop. Smaller screens use the
+     menu button instead. Nothing in the row wraps onto a second line (whitespace-nowrap). --}}
 {{-- Issue #10: how many unread notifications this person has, for the bell. --}}
 @php($unreadCount = Auth::user()->unreadNotifications()->count())
 <nav x-data="{ open: false }" aria-label="{{ __('Main menu') }}" class="border-b border-brand-100 bg-white shadow-sm">
     <!-- Primary Navigation Menu -->
-    <div class="mx-auto max-w-5xl px-4 sm:px-6">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
         <div class="flex h-16 justify-between">
             <div class="flex">
                 <!-- Logo -->
@@ -14,12 +15,12 @@
                 <div class="flex shrink-0 items-center">
                     <a href="{{ url('/') }}" class="flex items-center gap-2 rounded-xl text-lg font-extrabold text-brand-900">
                         <x-application-logo class="h-9 w-9" />
-                        <span>{{ config('app.name') }}</span>
+                        <span class="whitespace-nowrap">{{ config('app.name') }}</span>
                     </a>
                 </div>
 
                 <!-- Navigation Links -->
-                <div class="hidden space-x-5 lg:ms-8 lg:flex lg:items-center">
+                <div class="hidden space-x-5 xl:ms-8 xl:flex xl:items-center">
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
@@ -47,7 +48,7 @@
             </div>
 
             <!-- Settings Dropdown -->
-            <div class="hidden lg:ms-6 lg:flex lg:items-center">
+            <div class="hidden xl:ms-6 xl:flex xl:items-center">
                 {{-- Issue #10: the notifications bell with the unread count. It's a normal link, so it
                      works with the keyboard. The screen-reader text says the count in words. --}}
                 <a href="{{ route('notifications.index') }}"
@@ -64,8 +65,9 @@
                 <x-dropdown align="right" width="48">
                     {{-- The button with their name that opens the menu --}}
                     <x-slot name="trigger">
-                        <button type="button" class="inline-flex min-h-11 items-center rounded-xl px-3 text-base font-semibold text-gray-800 hover:bg-brand-50 hover:text-brand-900">
-                            <div>{{ Auth::user()->name }}</div>
+                        <button type="button" class="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-3 text-base font-semibold text-gray-800 hover:bg-brand-50 hover:text-brand-900">
+                            {{-- A very long name is cut short with "…" so it stays on one line --}}
+                            <div class="max-w-40 truncate">{{ Auth::user()->name }}</div>
 
                             <div class="ms-1">
                                 <svg aria-hidden="true" class="h-4 w-4 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
@@ -134,7 +136,7 @@
             </div>
 
             <!-- Hamburger -->
-            <div class="-me-2 flex items-center lg:hidden">
+            <div class="-me-2 flex items-center xl:hidden">
                 {{-- Issue #10: the same bell for phones, next to the menu button. --}}
                 <a href="{{ route('notifications.index') }}"
                    class="relative me-1 inline-flex h-11 w-11 items-center justify-center rounded-full text-brand-900 hover:bg-brand-50">
@@ -161,7 +163,7 @@
     </div>
 
     <!-- Responsive Navigation Menu -->
-    <div id="phone-menu" :class="{'block': open, 'hidden': ! open}" class="hidden lg:hidden">
+    <div id="phone-menu" :class="{'block': open, 'hidden': ! open}" class="hidden xl:hidden">
         <div class="space-y-1 pb-3 pt-2">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
